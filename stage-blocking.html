@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 作曲科普 · 3分钟舞台调度与小草图试排板</title>
+  <style>
+    :root {
+      --bg-canvas: #f3f1eb;
+      --bg-panel: #fbfaf7;
+      --bg-frame: #16181d;
+      --bg-frame-soft: #1f232b;
+      --ink-primary: #17191f;
+      --ink-secondary: #4e5461;
+      --ink-muted: #7c828f;
+      --line-hair: rgba(23, 25, 31, 0.12);
+      --line-strong: rgba(23, 25, 31, 0.24);
+
+      --act1-accent: #b83b2d;   /* 1994雨夜警示红 */
+      --act2-accent: #1f5fd1;   /* 算法结构钴蓝 */
+      --act3-accent: #b7791f;   /* 百年历史琥珀金 */
+      --act4-accent: #0f766e;   /* 现代动效青翠 */
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --shadow-card: 0 1px 2px rgba(15, 18, 25, 0.05), 0 8px 24px rgba(15, 18, 25, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(184, 59, 45, 0.05), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(31, 95, 209, 0.05), transparent 38%),
+        var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+    }
+
+    /* 顶部导演调度台页眉 */
+    .masthead {
+      border-bottom: 1px solid var(--line-strong);
+      background: rgba(251, 250, 247, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .masthead-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .slate-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--ink-primary);
+      border-radius: 3px;
+      background: var(--ink-primary);
+      color: #fbfaf7;
+    }
+
+    .masthead-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-hair);
+      background: #fff;
+      transition: all 0.18s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+      transform: translateY(-1px);
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* 导演总控头区：核心基调 + 3分钟情绪调度轨 */
+    .hero-board {
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin-bottom: 36px;
+    }
+
+    .hero-top {
+      padding: 28px 30px 22px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 28px;
+      border-bottom: 1px solid var(--line-hair);
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-heading {
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero-lead {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 64ch;
+    }
+
+    .rule-box {
+      background: #f5ecea;
+      border: 1px solid rgba(184, 59, 45, 0.28);
+      border-left: 4px solid var(--act1-accent);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      align-self: center;
+    }
+
+    .rule-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--act1-accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-box ul {
+      list-style: none;
+      font-size: 13.5px;
+      color: #3d211d;
+      display: grid;
+      gap: 6px;
+    }
+
+    .rule-box li::before {
+      content: "▪ ";
+      color: var(--act1-accent);
+      font-weight: 700;
+    }
+
+    /* 3分钟时间轴与情绪张力曲线 */
+    .timeline-strip {
+      padding: 20px 30px 24px;
+      background: #faf8f4;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .timeline-bars {
+      display: grid;
+      grid-template-columns: 11.1fr 48.9fr 17.8fr 22.2fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .t-seg {
+      display: block;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      position: relative;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .t-seg:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .t-seg .t-time {
+      font-size: 11px;
+      opacity: 0.88;
+      display: block;
+    }
+
+    .t-seg .t-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .t-seg .t-mood {
+      font-size: 11.5px;
+      opacity: 0.9;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .seg-1 { background: var(--act1-accent); }
+    .seg-2 { background: var(--act2-accent); }
+    .seg-3 { background: var(--act3-accent); }
+    .seg-4 { background: var(--act4-accent); }
+
+    .emotion-curve-wrap {
+      border: 1px solid var(--line-hair);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      padding: 10px 14px 6px;
+    }
+
+    .emotion-curve-wrap svg {
+      width: 100%;
+      height: 78px;
+      display: block;
+    }
+
+    /* 每一幕区块 */
+    .act-section {
+      margin-bottom: 42px;
+      scroll-margin-top: 76px;
+    }
+
+    .act-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--ink-primary);
+    }
+
+    .act-head.act1 { border-bottom-color: var(--act1-accent); }
+    .act-head.act2 { border-bottom-color: var(--act2-accent); }
+    .act-head.act3 { border-bottom-color: var(--act3-accent); }
+    .act-head.act4 { border-bottom-color: var(--act4-accent); }
+
+    .act-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .act1 .act-kicker { color: var(--act1-accent); }
+    .act2 .act-kicker { color: var(--act2-accent); }
+    .act3 .act-kicker { color: var(--act3-accent); }
+    .act4 .act-kicker { color: var(--act4-accent); }
+
+    .act-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .act-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .meta-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-secondary);
+    }
+
+    .act-note {
+      background: var(--bg-panel);
+      border: 1px solid var(--line-hair);
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .act-note strong {
+      color: var(--ink-primary);
+    }
+
+    /* 分镜小草图卡片网格 */
+    .board-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    .shot-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 13px;
+      background: #f0ede6;
+      border-bottom: 1px solid var(--line-hair);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .shot-id {
+      letter-spacing: 0.04em;
+    }
+
+    .shot-dur {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* 16:9 导演小草图视口 */
+    .sketch-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-frame);
+      overflow: hidden;
+      border-bottom: 1px solid var(--line-hair);
+    }
+
+    .sketch-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(15, 18, 24, 0.78);
+      color: #f4f1ea;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      letter-spacing: 0.03em;
+    }
+
+    .stage-badge.clean {
+      background: rgba(184, 59, 45, 0.9);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .shot-body {
+      padding: 14px 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .shot-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .shot-desc {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .cue-list {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px dashed var(--line-hair);
+      display: grid;
+      gap: 5px;
+      font-size: 12.5px;
+    }
+
+    .cue-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 6px;
+      align-items: start;
+    }
+
+    .cue-label {
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      padding-top: 1px;
+    }
+
+    .cue-val {
+      color: var(--ink-primary);
+    }
+
+    /* 无缝转场连接带 */
+    .transition-bridge {
+      margin: 22px 0 34px;
+      padding: 16px 22px;
+      border-radius: var(--radius-md);
+      background: #181b22;
+      color: #f3f1eb;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .bridge-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: #e15747;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .bridge-tag.gold { background: #c58425; }
+    .bridge-tag.teal { background: #148b80; }
+
+    .bridge-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #e2e5ec;
+    }
+
+    .bridge-text strong {
+      color: #fff;
+    }
+
+    .bridge-arrow {
+      font-size: 20px;
+      opacity: 0.65;
+    }
+
+    /* 交互试排控件：VAE 滑块 & GAN 质检切换 & Vibe Motion 方案切换 */
+    .interactive-box {
+      margin-top: 6px;
+      padding: 11px 12px;
+      background: #f2f4f8;
+      border: 1px solid rgba(31, 95, 209, 0.22);
+      border-radius: var(--radius-sm);
+    }
+
+    .interactive-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--act2-accent);
+      margin-bottom: 6px;
+    }
+
+    .vae-slider {
+      width: 100%;
+      accent-color: var(--act2-accent);
+      cursor: pointer;
+    }
+
+    .vae-readout {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gan-tabs,
+    .vm-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--act2-accent);
+      border-color: var(--act2-accent);
+      color: #fff;
+    }
+
+    .vm-tabs .tab-btn.active {
+      background: var(--act4-accent);
+      border-color: var(--act4-accent);
+      color: #fff;
+    }
+
+    .gan-panel {
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      background: #fff;
+      border: 1px solid var(--line-hair);
+      border-radius: 5px;
+      padding: 8px 10px;
+      line-height: 1.5;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-right: 6px;
+    }
+
+    .stamp.reject {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .stamp.pass {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    /* 时代历程 5 连无缝长卷卡片细节 */
+    .era-card .shot-body {
+      padding: 12px 13px 14px;
+    }
+
+    .era-card .shot-title {
+      font-size: 14px;
+    }
+
+    .era-card .shot-desc {
+      font-size: 12.5px;
+    }
+
+    .era-match {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-hair);
+      font-size: 11.5px;
+      color: #8c5a12;
+      font-weight: 600;
+    }
+
+    /* 第四幕压轴大卡 */
+    .finale-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.38fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .mini-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .vm-showcase {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--act4-accent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vm-header {
+      padding: 12px 16px;
+      background: #e7f4f2;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vm-header-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0b5c56;
+    }
+
+    .vm-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .vm-beats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .vm-beat {
+      background: #fff;
+      border: 1px solid var(--line-hair);
+      border-radius: 8px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+    }
+
+    .vm-beat strong {
+      display: block;
+      font-size: 12px;
+      color: var(--act4-accent);
+      margin-bottom: 3px;
+    }
+
+    /* 底部收尾检验清单 */
+    .director-checklist {
+      margin-top: 40px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 22px 26px;
+    }
+
+    .checklist-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .check-item {
+      background: #fff;
+      border: 1px solid var(--line-hair);
+      border-radius: 8px;
+      padding: 13px 14px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .check-item strong {
+      display: block;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+      font-size: 13.5px;
+    }
+
+    /* 响应式 */
+    @media (max-width: 1024px) {
+      .hero-top { grid-template-columns: 1fr; }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .finale-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .grid-3, .grid-2, .grid-5, .vm-beats, .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+      .timeline-bars {
+        grid-template-columns: 1fr;
+      }
+      .transition-bridge {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .bridge-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <span class="slate-tag mono">STAGE BLOCKING</span>
+        <span class="masthead-title">AI 作曲科普 · 3分钟舞台调度试排板</span>
+      </div>
+      <nav class="nav-acts" aria-label="幕次导航">
+        <a class="nav-pill" href="#act1"><span class="nav-dot" style="background:var(--act1-accent)"></span>第一幕 · 雨夜MP4</a>
+        <a class="nav-pill" href="#act2"><span class="nav-dot" style="background:var(--act2-accent)"></span>第二幕 · 四大模型</a>
+        <a class="nav-pill" href="#act3"><span class="nav-dot" style="background:var(--act3-accent)"></span>第三幕 · 百年历程</a>
+        <a class="nav-pill" href="#act4"><span class="nav-dot" style="background:var(--act4-accent)"></span>第四幕 · 场景与压轴</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 导演总控头区 -->
+    <section class="hero-board">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow mono">DIRECTORIAL OVERVIEW · 180 SECONDS · NO EXPOSITION DUMP</div>
+          <h1 class="hero-heading">先用真实电影级配乐拉人入戏，<br>再用一镜接力把四个神经网络演活</h1>
+          <p class="hero-lead">
+            这份试排板只解决一件事：<strong>画面先讲什么、后讲什么、情绪怎么推着观众走</strong>。全片拒绝“先介绍角色是谁再念原理”的沉闷结构——第一段纯享播放真实配乐的 1994 雨夜撞车 MP4，撞飞余韵直接无缝转场进四大模型舞台，靠动作、冲突与节奏把技术变成有生命力的表演。
+          </p>
+        </div>
+
+        <aside class="rule-box" aria-label="本版核心调度铁律">
+          <div class="rule-box-title">本版调度铁律（已按你的要求锁死）</div>
+          <ul>
+            <li><strong>第一段纯享原声</strong>：1994 雨夜撞车 MP4 全程播放<strong>正确、适配的 AI 配乐与音效</strong>，绝不放假声音。</li>
+            <li><strong>零多余叠层</strong>：第一段播放期间<strong>不加任何辅助动画、字幕框或剧透图形</strong>，让故事本身抓人。</li>
+            <li><strong>撞击余韵直切模型</strong>：MP4 播放至路人被撞飞结尾，直接<strong>无缝转场</strong>切入四个作曲算法模型。</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- 3分钟比例时间轴 + 情绪曲线 -->
+      <div class="timeline-strip">
+        <div class="timeline-header">
+          <strong>全片 3 分钟（180s）时间分配与情绪弧线</strong>
+          <span class="mono">0:00 ────────── 1:00 ────────── 2:00 ────────── 3:00</span>
+        </div>
+
+        <div class="timeline-bars">
+          <a href="#act1" class="t-seg seg-1">
+            <span class="t-time mono">0:00 – 0:20 (20s)</span>
+            <span class="t-name">第一幕 · 雨夜 MP4</span>
+            <span class="t-mood">压抑 ➔ 惊悚爆发</span>
+          </a>
+          <a href="#act2" class="t-seg seg-2">
+            <span class="t-time mono">0:20 – 1:48 (88s)</span>
+            <span class="t-name">第二幕 · 四大模型接力拆解</span>
+            <span class="t-mood">拆招 ➔ 丝滑 ➔ 回响 ➔ 戏剧笑点</span>
+          </a>
+          <a href="#act3" class="t-seg seg-3">
+            <span class="t-time mono">1:48 – 2:20 (32s)</span>
+            <span class="t-name">第三幕 · 百年历程</span>
+            <span class="t-mood">激昂爬坡 · 无缝切换</span>
+          </a>
+          <a href="#act4" class="t-seg seg-4">
+            <span class="t-time mono">2:20 – 3:00 (40s)</span>
+            <span class="t-name">第四幕 · 落地 & Vibe Motion</span>
+            <span class="t-mood">共鸣 ➔ 极度丝滑收尾</span>
+          </a>
+        </div>
+
+        <div class="emotion-curve-wrap">
+          <svg viewBox="0 0 1000 84" preserveAspectRatio="none" aria-label="全片情绪张力曲线">
+            <defs>
+              <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#b83b2d" />
+                <stop offset="12%" stop-color="#b83b2d" />
+                <stop offset="58%" stop-color="#1f5fd1" />
+                <stop offset="78%" stop-color="#b7791f" />
+                <stop offset="100%" stop-color="#0f766e" />
+              </linearGradient>
+              <linearGradient id="fillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1f5fd1" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#1f5fd1" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            <!-- 参考基线 -->
+            <line x1="0" y1="68" x2="1000" y2="68" stroke="rgba(23,25,31,0.1)" stroke-dasharray="4 4" />
+            <line x1="111" y1="6" x2="111" y2="74" stroke="rgba(184,59,45,0.28)" stroke-dasharray="3 3" />
+            <line x1="600" y1="6" x2="600" y2="74" stroke="rgba(31,95,209,0.28)" stroke-dasharray="3 3" />
+            <line x1="778" y1="6" x2="778" y2="74" stroke="rgba(183,121,31,0.28)" stroke-dasharray="3 3" />
+            <!-- 面积与曲线 -->
+            <path d="M 0,56 C 45,52 78,42 96,60 C 103,66 108,14 114,16 C 145,42 190,46 250,36 C 320,28 360,44 430,30 C 490,22 545,16 588,24 C 635,44 680,32 768,12 C 800,40 845,44 890,34 C 930,22 965,16 1000,26 L 1000,74 L 0,74 Z" fill="url(#fillGrad)" />
+            <path d="M 0,56 C 45,52 78,42 96,60 C 103,66 108,14 114,16 C 145,42 190,46 250,36 C 320,28 360,44 430,30 C 490,22 545,16 588,24 C 635,44 680,32 768,12 C 800,40 845,44 890,34 C 930,22 965,16 1000,26" fill="none" stroke="url(#curveGrad)" stroke-width="3" stroke-linecap="round" />
+            <!-- 关键高潮标注点 -->
+            <circle cx="111" cy="16" r="4.5" fill="#b83b2d" />
+            <text x="118" y="16" font-size="10.5" font-weight="700" fill="#b83b2d">撞飞重音峰</text>
+            <circle cx="565" cy="20" r="4" fill="#1f5fd1" />
+            <text x="515" y="13" font-size="10.5" font-weight="700" fill="#1f5fd1">GAN喜剧高点</text>
+            <circle cx="768" cy="12" r="4.5" fill="#b7791f" />
+            <text x="698" y="13" font-size="10.5" font-weight="700" fill="#b7791f">百年史诗燃点</text>
+            <circle cx="945" cy="20" r="4.5" fill="#0f766e" />
+            <text x="874" y="13" font-size="10.5" font-weight="700" fill="#0f766e">Vibe Motion爽点</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 第一幕：纯享 MP4 播放（无辅助动画，全正确适配声音）           -->
+    <!-- ========================================================= -->
+    <section id="act1" class="act-section">
+      <div class="act-head act1">
+        <div>
+          <div class="act-kicker mono">ACT 01 · COLD OPEN · 0:00 – 0:20</div>
+          <h2 class="act-title">第一幕｜1994 河北雨夜 MP4 纯享开场</h2>
+        </div>
+        <div class="act-meta">
+          <span class="meta-chip">时长：约 20 秒</span>
+          <span class="meta-chip">画面：纯实拍 MP4（零辅助动画）</span>
+          <span class="meta-chip">音频：100% 正确适配的 AI 配乐与音效</span>
+        </div>
+      </div>
+
+      <div class="act-note">
+        <div><strong>调度原则：</strong>不解释“她是谁、为什么在河北”，全屏直接把观众丢进 1994 年湿冷的老街雨夜。让真实、贴合情绪的 AI 配乐与雨夜撞击音效自己说话，彻底立住“AI 配乐能达到电影质感”的信任感。</div>
+      </div>
+
+      <div class="board-grid grid-3">
+        <!-- 镜 1-1 -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">SHOT 1.1 · 窗边特写</span>
+            <span class="shot-dur mono">0:00 – 0:05</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge clean">纯净 MP4 · 无叠字</span>
+            <svg viewBox="0 0 320 180">
+              <rect width="320" height="180" fill="#12161d" />
+              <!-- 雨滴斜线 -->
+              <g stroke="#5b789c" stroke-width="1" opacity="0.45">
+                <line x1="28" y1="8" x2="18" y2="48" /><line x1="76" y1="12" x2="64" y2="60" />
+                <line x1="255" y1="10" x2="242" y2="54" /><line x1="295" y1="26" x2="282" y2="76" />
+              </g>
+              <!-- 车窗框 -->
+              <path d="M 18,162 L 42,24 L 288,24 L 304,162 Z" fill="#1a202b" stroke="#64748b" stroke-width="2" />
+              <!-- 女老板轮廓与摘墨镜动作 -->
+              <ellipse cx="165" cy="90" rx="34" ry="42" fill="#2c3442" stroke="#cbd5e1" stroke-width="1.6" />
+              <path d="M 128,88 C 122,42 208,40 202,94 C 210,126 206,148 194,162 L 136,162 C 124,145 122,120 128,88 Z" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+              <!-- 墨镜被手摘下箭头 -->
+              <rect x="144" y="84" width="18" height="10" rx="3" fill="#0b0d11" stroke="#e2e8f0" stroke-width="1.2" />
+              <rect x="168" y="84" width="18" height="10" rx="3" fill="#0b0d11" stroke="#e2e8f0" stroke-width="1.2" />
+              <path d="M 188,92 Q 214,102 222,126" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 2" />
+              <polygon points="222,126 216,118 225,117" fill="#f59e0b" />
+              <text x="16" y="172" fill="#94a3b8" font-size="10">1994 老街雨夜 · 黑色丰田后排 · 摘墨镜特写</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">女老板摘下墨镜</h3>
+            <p class="shot-desc">行驶中的后排车窗特写。年轻长发女老板缓缓摘下墨镜，眼神冷峻克制，瞬间勾起年代悬疑感。</p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">正确配音</span><span class="cue-val">窗外密雨打玻璃声 + 低沉克制的复古悬疑大提琴起音。</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 镜 1-2 -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">SHOT 1.2 · 跟拍2秒</span>
+            <span class="shot-dur mono">0:05 – 0:07</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge clean">纯净 MP4 · 无叠字</span>
+            <svg viewBox="0 0 320 180">
+              <rect width="320" height="180" fill="#13171f" />
+              <!-- 方向盘与中控 -->
+              <ellipse cx="222" cy="138" rx="30" ry="44" fill="none" stroke="#64748b" stroke-width="3" transform="rotate(-14 222 138)" />
+              <!-- 司机侧脸 -->
+              <path d="M 118,52 C 142,48 158,64 156,82 L 164,94 L 154,102 L 154,118 C 148,128 134,130 124,132 L 122,158 L 88,158 L 94,102 C 92,74 100,56 118,52 Z" fill="#252c38" stroke="#cbd5e1" stroke-width="1.8" />
+              <!-- 镜头平移跟拍提示 -->
+              <path d="M 54,38 L 258,38" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 3" />
+              <polygon points="258,38 249,33 249,43" fill="#38bdf8" />
+              <text x="112" y="31" fill="#7dd3fc" font-size="10">跟拍司机沉默侧脸 2s</text>
+              <!-- 车外霓虹冷光掠过 -->
+              <rect x="264" y="54" width="38" height="8" rx="4" fill="#ef4444" opacity="0.45" />
+              <rect x="250" y="72" width="52" height="5" rx="2.5" fill="#f59e0b" opacity="0.35" />
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">司机侧脸跟拍 2 秒</h3>
+            <p class="shot-desc">镜头切至前排，平稳跟随司机紧绷的侧脸 2 秒。车内无台词，全靠神态和光影攒气压。</p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">正确配音</span><span class="cue-val">雨刷器规律摆动声咬住低音脉冲，呼吸感开始收紧。</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 镜 1-3 -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">SHOT 1.3 · 窗外凝视</span>
+            <span class="shot-dur mono">0:07 – 0:11</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge clean">纯净 MP4 · 无叠字</span>
+            <svg viewBox="0 0 320 180">
+              <rect width="320" height="180" fill="#10151d" />
+              <!-- 车窗外视角 -->
+              <rect x="28" y="22" width="264" height="136" rx="8" fill="#1a222f" stroke="#94a3b8" stroke-width="2" />
+              <!-- 女老板看向窗外 -->
+              <circle cx="152" cy="86" r="28" fill="#2c3545" stroke="#e2e8f0" stroke-width="1.6" />
+              <path d="M 168,84 L 252,70" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 3" />
+              <text x="192" y="64" fill="#fcd34d" font-size="10">视线投向窗外雨夜</text>
+              <!-- 玻璃雨痕与反光 -->
+              <g stroke="#93c5fd" stroke-width="1.3" opacity="0.55">
+                <line x1="60" y1="30" x2="46" y2="144" />
+                <line x1="108" y1="30" x2="94" y2="144" />
+                <line x1="224" y1="30" x2="210" y2="144" />
+                <line x1="266" y1="30" x2="252" y2="144" />
+              </g>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">窗外视角拍她凝望雨巷</h3>
+            <p class="shot-desc">机位退到车窗外，隔着挂满雨珠的玻璃拍她看向黑沉老街。情绪在此进入山雨欲来的过渡带。</p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">正确配音</span><span class="cue-val">大提琴顺滑过渡为紧绷的急促弦乐心跳，暗示危险逼近。</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 镜 1-4 -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">SHOT 1.4 · 车身侧拍2秒</span>
+            <span class="shot-dur mono">0:11 – 0:13</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge clean">纯净 MP4 · 无叠字</span>
+            <svg viewBox="0 0 320 180">
+              <rect width="320" height="180" fill="#11151b" />
+              <!-- 湿漉漉的老巷墙与路面 -->
+              <line x1="0" y1="142" x2="320" y2="142" stroke="#475569" stroke-width="2" />
+              <!-- 90年代黑色丰田侧影 -->
+              <path d="M 52,134 L 58,108 L 106,104 L 136,78 L 216,78 L 244,104 L 274,110 L 276,134 Z" fill="#1e2430" stroke="#cbd5e1" stroke-width="1.8" />
+              <circle cx="106" cy="136" r="15" fill="#0b0e13" stroke="#94a3b8" stroke-width="2.5" />
+              <circle cx="228" cy="136" r="15" fill="#0b0e13" stroke="#94a3b8" stroke-width="2.5" />
+              <!-- 车灯穿透雨幕 -->
+              <polygon points="274,114 320,96 320,140 274,126" fill="#fef08a" opacity="0.22" />
+              <!-- 水花 -->
+              <path d="M 88,142 Q 74,132 62,140 M 212,142 Q 198,132 188,140" fill="none" stroke="#93c5fd" stroke-width="1.6" />
+              <text x="16" y="30" fill="#94a3b8" font-size="10">黑色老丰田雨中行驶 2s · 轮胎碾水加速</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">侧面拍车身雨中行驶 2 秒</h3>
+            <p class="shot-desc">黑色老丰田在狭窄积水的 1994 河北巷子里疾驰，车灯劈开暴雨，压迫感拉到临界点。</p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">正确配音</span><span class="cue-val">轮胎碾水声 + 鼓点加速爬升，紧接着留出极短的屏息停顿。</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 镜 1-5 -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">SHOT 1.5 · 车头正面撞击</span>
+            <span class="shot-dur mono">0:13 – 0:16</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge clean">纯净 MP4 · 撞击高潮</span>
+            <svg viewBox="0 0 320 180">
+              <rect width="320" height="180" fill="#181214" />
+              <!-- 正面车头大灯强光 -->
+              <rect x="64" y="76" width="192" height="68" rx="8" fill="#1f2530" stroke="#e2e8f0" stroke-width="2" />
+              <circle cx="96" cy="112" r="14" fill="#fef08a" opacity="0.92" />
+              <circle cx="224" cy="112" r="14" fill="#fef08a" opacity="0.92" />
+              <!-- 路人突然从右侧窜出 -->
+              <circle cx="176" cy="56" r="12" fill="#e2e8f0" />
+              <path d="M 176,68 L 166,112 M 176,78 L 146,94 M 176,78 L 204,88 M 166,112 L 150,146 M 166,112 L 186,144" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" />
+              <!-- 冲击放射线 -->
+              <g stroke="#ef4444" stroke-width="2.2">
+                <line x1="160" y1="96" x2="128" y2="66" /><line x1="160" y1="96" x2="196" y2="62" />
+                <line x1="160" y1="96" x2="122" y2="112" /><line x1="160" y1="96" x2="206" y2="110" />
+              </g>
+              <text x="16" y="26" fill="#fca5a5" font-size="10.5" font-weight="700">路人突然窜出车头 ➔ 瞬间撞击!</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">正面车头：路人窜出被撞</h3>
+            <p class="shot-desc">强光雨雾中，路人猝不及防从车头前窜出，车头猛然撞上。整段压抑的情绪在这一毫秒炸开。</p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">正确配音</span><span class="cue-val">真实急刹胎噪 + 闷重铁皮撞击声 + 低频重音精准卡帧砸下！</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 镜 1-6 -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">SHOT 1.6 · 跟随撞飞</span>
+            <span class="shot-dur mono">0:16 – 0:20</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge clean">纯净 MP4 · 转场触发帧</span>
+            <svg viewBox="0 0 320 180">
+              <rect width="320" height="180" fill="#12141a" />
+              <!-- 雨巷透视地面 -->
+              <line x1="0" y1="146" x2="320" y2="146" stroke="#475569" stroke-width="2" />
+              <!-- 抛物线轨迹 -->
+              <path d="M 46,122 Q 148,36 254,138" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4" />
+              <!-- 被撞飞数米远的路人 -->
+              <g transform="translate(238,118) rotate(32)">
+                <circle cx="0" cy="-14" r="8" fill="#cbd5e1" />
+                <line x1="0" y1="-6" x2="0" y2="16" stroke="#cbd5e1" stroke-width="3.2" />
+                <line x1="0" y1="2" x2="-14" y2="-8" stroke="#cbd5e1" stroke-width="2.6" />
+                <line x1="0" y1="2" x2="14" y2="8" stroke="#cbd5e1" stroke-width="2.6" />
+              </g>
+              <!-- 底部真实声波余韵准备拉出转场 -->
+              <path d="M 16,164 Q 80,152 140,164 T 260,164 T 308,164" fill="none" stroke="#38bdf8" stroke-width="1.8" opacity="0.85" />
+              <text x="16" y="26" fill="#cbd5e1" font-size="10">镜头跟随路人飞出数米落地 · 余韵直接转场</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">跟随路人被撞出数米远</h3>
+            <p class="shot-desc">镜头一路跟随路人飞出落地，雨声与开头悬疑低音的尾韵幽幽拉回——完整演完，戛然而止。</p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">正确配音</span><span class="cue-val">雨地滑行摩擦声 + 开头三音动机回响，留足窒息感。</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 无缝转场桥 1 → 2 -->
+    <div class="transition-bridge" role="region" aria-label="第一幕至第二幕无缝转场">
+      <span class="bridge-tag mono">无缝转场 1 → 2</span>
+      <div class="bridge-text">
+        <strong>怎么从 MP4 直接进四个作曲算法模型？</strong>
+        在路人撞飞落地的最后一拍重音余韵上，<strong>不黑屏、不喊“大家好今天讲科普”</strong>——画面以撞击瞬间的声波震动直接向后拉远，刚刚播完的 1994 雨夜 MP4 顺势收成一条完整胶片时间轴，直截了当切入正题：<em>“刚才这段让你起鸡皮疙瘩的配乐，不是作曲师熬夜写的，而是四个神经网络接力演完的一场戏。”</em>
+      </div>
+      <span class="bridge-arrow mono">↘</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 第二幕：四大神经网络接力拆解                                -->
+    <!-- ========================================================= -->
+    <section id="act2" class="act-section">
+      <div class="act-head act2">
+        <div>
+          <div class="act-kicker mono">ACT 02 · CORE MECHANISM · 0:20 – 1:48</div>
+          <h2 class="act-title">第二幕｜四大作曲神经网络接力舞台</h2>
+        </div>
+        <div class="act-meta">
+          <span class="meta-chip">严格顺序：Transformer → VAE → LSTM → GAN</span>
+          <span class="meta-chip">统一舞台：围绕刚才那段雨夜视频现场拆解</span>
+        </div>
+      </div>
+
+      <div class="act-note">
+        <div><strong>为什么有粘性且可实操？</strong>观众刚听完真实惊艳的 1994 雨夜配乐，此刻大脑最想知道“这到底是怎么做出来的”。我们直接拿刚播完的那段故事当“乐谱工作台”，四个模型<strong>按实际作曲分工接力登场</strong>，每个模型都配一个生活化、一眼就能上手脑补的机制动作。</div>
+      </div>
+
+      <div class="board-grid grid-2">
+
+        <!-- 2.1 Transformer -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">MODEL 01 · TRANSFORMER 自注意力机制</span>
+            <span class="shot-dur mono">0:20 – 0:42 (22s)</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge">先做整体规划 · 决定音乐放哪里</span>
+            <svg viewBox="0 0 360 202">
+              <rect width="360" height="202" fill="#121620" />
+              <!-- 5格故事胶片条 -->
+              <g font-size="9" fill="#cbd5e1" text-anchor="middle">
+                <rect x="18" y="66" width="56" height="36" rx="4" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5" />
+                <text x="46" y="87">1.摘墨镜</text>
+
+                <rect x="84" y="66" width="56" height="36" rx="4" fill="#1e293b" stroke="#64748b" />
+                <text x="112" y="87">2.司机</text>
+
+                <rect x="150" y="66" width="56" height="36" rx="4" fill="#1e293b" stroke="#64748b" />
+                <text x="178" y="87">3.望窗外</text>
+
+                <rect x="216" y="66" width="56" height="36" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" />
+                <text x="244" y="87">4.雨中行</text>
+
+                <rect x="282" y="66" width="60" height="36" rx="4" fill="#451a1a" stroke="#f87171" stroke-width="2" />
+                <text x="312" y="87" fill="#fecaca" font-weight="700">5.撞飞!</text>
+              </g>
+              <!-- 自注意力高亮弧线：看着结局倒推前面 -->
+              <path d="M 312,66 Q 178,6 46,66" fill="none" stroke="#60a5fa" stroke-width="2.2" />
+              <path d="M 312,66 Q 278,28 244,66" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 2" />
+              <text x="178" y="24" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">自注意力连线：一眼读完全片，倒推全局节奏</text>
+              <!-- 下方节奏标点贴纸 -->
+              <line x1="18" y1="142" x2="342" y2="142" stroke="#475569" stroke-width="2" />
+              <rect x="22" y="128" width="84" height="24" rx="4" fill="#1d4ed8" />
+              <text x="64" y="144" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">低音暗涌铺垫</text>
+
+              <rect x="214" y="128" width="56" height="24" rx="4" fill="#334155" stroke="#fbbf24" />
+              <text x="242" y="144" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">停顿留白</text>
+
+              <rect x="278" y="128" width="64" height="24" rx="4" fill="#dc2626" />
+              <text x="310" y="144" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">重音核爆!</text>
+              <text x="18" y="182" fill="#94a3b8" font-size="9.5">画面调度：先不出复杂旋律，只在时间轴上啪啪拍下骨架标点</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">总导演先定骨架：哪儿停顿、哪儿砸重音</h3>
+            <p class="shot-desc">
+              不盲目从第一秒写到最后一秒。Transformer 先把整段 1994 撞车故事一眼扫完，从第 5 格“撞人”反向连回第 1 格“摘墨镜”，先在时间轴上标死<strong>情绪铺垫区、屏息停顿点、重音爆发点</strong>——先把音乐该放在哪儿规划得明明白白。
+            </p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">生活类比</span><span class="cue-val">看悬疑片先看进度条大纲，知道后面要吓人，前面才懂得先屏住呼吸。</span></div>
+              <div class="cue-row"><span class="cue-label">听觉反馈</span><span class="cue-val">时间轴落标签时，配清脆的节拍器点拍 + 撞击点一声干脆的重音定音鼓。</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2.2 VAE -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">MODEL 02 · VAE 变分自编码器</span>
+            <span class="shot-dur mono">0:42 – 1:04 (22s)</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge">音乐压成地图点 · 两点取中间值丝滑过渡</span>
+            <svg viewBox="0 0 360 202">
+              <rect width="360" height="202" fill="#111822" />
+              <!-- 潜空间网格 -->
+              <g stroke="#1e293b" stroke-width="1">
+                <line x1="40" y1="30" x2="330" y2="30" /><line x1="40" y1="70" x2="330" y2="70" />
+                <line x1="40" y1="110" x2="330" y2="110" /><line x1="40" y1="150" x2="330" y2="150" />
+                <line x1="90" y1="22" x2="90" y2="165" /><line x1="160" y1="22" x2="160" y2="165" />
+                <line x1="230" y1="22" x2="230" y2="165" /><line x1="300" y1="22" x2="300" y2="165" />
+              </g>
+              <!-- 坐标轴 -->
+              <line x1="40" y1="165" x2="336" y2="165" stroke="#64748b" stroke-width="1.5" />
+              <line x1="40" y1="165" x2="40" y2="20" stroke="#64748b" stroke-width="1.5" />
+              <text x="336" y="180" text-anchor="end" fill="#94a3b8" font-size="9.5">紧迫感 / 节奏密度 →</text>
+              <text x="46" y="28" fill="#94a3b8" font-size="9.5">↑ 情绪张力</text>
+              <!-- A点与B点 -->
+              <circle cx="94" cy="134" r="10" fill="#2563eb" opacity="0.28" />
+              <circle cx="94" cy="134" r="5" fill="#60a5fa" />
+              <text x="94" y="156" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">A点：车内冷清大提琴</text>
+
+              <circle cx="282" cy="52" r="10" fill="#ef4444" opacity="0.28" />
+              <circle cx="282" cy="52" r="5" fill="#f87171" />
+              <text x="282" y="40" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">B点：撞前急促弦乐</text>
+              <!-- 插值连线与动态点 -->
+              <line x1="94" y1="134" x2="282" y2="52" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3" />
+              <circle id="vaeSvgDotGlow" cx="188" cy="93" r="14" fill="#fbbf24" opacity="0.25" />
+              <circle id="vaeSvgDot" cx="188" cy="93" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1.8" />
+              <text id="vaeSvgLabel" x="198" y="108" fill="#fde68a" font-size="10" font-weight="700">中间态 50% · 自然融化过渡</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">情绪地图导航：两点滑行，不硬切</h3>
+            <p class="shot-desc">
+              从“女老板安静看窗外”切到“车身加速撞人前”，两段风格截然不同的音乐怎么接？VAE 把音乐压缩成一张<strong>情绪地图上的坐标点</strong>——指针从 A 点滑向 B 点，途中取出的每一个中间值都是天然过渡的新旋律，像水墨晕染一样丝滑淡入淡出。
+            </p>
+            <!-- 可实操试排滑块 -->
+            <div class="interactive-box">
+              <div class="interactive-head">
+                <span>🎛️ 舞台实操演示试排：拖动体验 VAE 两点插值</span>
+                <span class="mono" id="vaePct">50%</span>
+              </div>
+              <input class="vae-slider" id="vaeSlider" type="range" min="0" max="100" value="50" aria-label="VAE 情绪地图插值滑块" />
+              <div class="vae-readout">
+                <span id="vaeDesc">当前坐标：大提琴余韵 + 心跳弦乐渐入（丝滑过渡中）</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2.3 LSTM -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">MODEL 03 · LSTM 长短期记忆网络</span>
+            <span class="shot-dur mono">1:04 – 1:26 (22s)</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge">遗忘 · 输入 · 输出三门联动 · 首尾连贯</span>
+            <svg viewBox="0 0 360 202">
+              <rect width="360" height="202" fill="#12171f" />
+              <!-- 顶部长期记忆主干道 -->
+              <line x1="20" y1="42" x2="340" y2="42" stroke="#34d399" stroke-width="4" stroke-linecap="round" />
+              <text x="180" y="28" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">长期记忆主干道（牢记：开头女老板三音动机）</text>
+
+              <!-- 三扇门实体机构 -->
+              <!-- 1.遗忘门 -->
+              <rect x="28" y="74" width="88" height="84" rx="6" fill="#27191d" stroke="#f87171" stroke-width="1.6" />
+              <text x="72" y="94" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="700">① 遗忘门</text>
+              <text x="72" y="114" text-anchor="middle" fill="#cbd5e1" font-size="9.5">擦掉无关杂音</text>
+              <text x="72" y="132" text-anchor="middle" fill="#f87171" font-size="11">🗑 撕碎丢弃</text>
+              <line x1="72" y1="74" x2="72" y2="46" stroke="#f87171" stroke-width="1.6" stroke-dasharray="3 2" />
+
+              <!-- 2.输入门 -->
+              <rect x="136" y="74" width="88" height="84" rx="6" fill="#172538" stroke="#60a5fa" stroke-width="1.6" />
+              <text x="180" y="94" text-anchor="middle" fill="#93c5fd" font-size="10.5" font-weight="700">② 输入门</text>
+              <text x="180" y="114" text-anchor="middle" fill="#cbd5e1" font-size="9.5">记下最新核心</text>
+              <text x="180" y="132" text-anchor="middle" fill="#93c5fd" font-size="11">📓 抄进小本本</text>
+              <line x1="180" y1="74" x2="180" y2="46" stroke="#60a5fa" stroke-width="1.8" />
+
+              <!-- 3.输出门 -->
+              <rect x="244" y="74" width="88" height="84" rx="6" fill="#162925" stroke="#34d399" stroke-width="1.6" />
+              <text x="288" y="94" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">③ 输出门</text>
+              <text x="288" y="114" text-anchor="middle" fill="#cbd5e1" font-size="9.5">决定当前奏啥</text>
+              <text x="288" y="132" text-anchor="middle" fill="#6ee7b7" font-size="11">🎵 结局回响开头</text>
+              <line x1="288" y1="46" x2="288" y2="74" stroke="#34d399" stroke-width="1.8" />
+
+              <text x="180" y="184" text-anchor="middle" fill="#94a3b8" font-size="9.5">不写“断片儿拼接曲”：撞车尾声再次呼应开篇摘墨镜旋律</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">强迫症记事员：该忘的撕掉，该留的死死攥住</h3>
+            <p class="shot-desc">
+              音乐最怕唱到后面忘了前面什么调。舞台上架起三道实体机关：<strong>遗忘门</strong>把没用的零碎杂音揉碎扔掉；<strong>输入门</strong>把开场摘墨镜时那三个阴冷低音记进主干道；<strong>输出门</strong>随时调取记忆决定当下怎么奏——等路人被撞飞、雨夜归于沉寂，开头那三个音再次幽幽响起，首尾彻底咬死。
+            </p>
+            <div class="cue-list">
+              <div class="cue-row"><span class="cue-label">情绪爽点</span><span class="cue-val">当结尾呼应开头的三音动机响起时，观众会直观感受到“连贯感”带来的后劲。</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2.4 GAN -->
+        <article class="shot-card">
+          <div class="shot-top">
+            <span class="shot-id mono">MODEL 04 · GAN 生成对抗网络</span>
+            <span class="shot-dur mono">1:26 – 1:48 (22s)</span>
+          </div>
+          <div class="sketch-stage">
+            <span class="stage-badge">幕后质检博弈 · 为什么开头声音那么真实</span>
+            <svg viewBox="0 0 360 202">
+              <rect width="360" height="202" fill="#16141c" />
+              <!-- 左右对峙分屏线 -->
+              <line x1="180" y1="22" x2="180" y2="176" stroke="#334155" stroke-dasharray="4 4" />
+              <!-- 左侧：拟音小工 G -->
+              <circle cx="84" cy="78" r="22" fill="#1e3a5f" stroke="#60a5fa" stroke-width="2" />
+              <text x="84" y="83" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">G</text>
+              <text x="84" y="118" text-anchor="middle" fill="#93c5fd" font-size="10.5" font-weight="700">生成器 · 倔强拟音师</text>
+              <text x="84" y="135" text-anchor="middle" fill="#94a3b8" font-size="9.5">拼命调出撞车+雨声</text>
+
+              <!-- 右侧：毒舌评委 D -->
+              <circle cx="276" cy="78" r="22" fill="#4a1d24" stroke="#f87171" stroke-width="2" />
+              <text x="276" y="83" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">D</text>
+              <text x="276" y="118" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="700">判别器 · 毒舌金耳朵</text>
+              <text x="276" y="135" text-anchor="middle" fill="#94a3b8" font-size="9.5">听着发假？立刻打回!</text>
+
+              <!-- 往返博弈箭头 -->
+              <path d="M 112,68 Q 180,44 246,68" fill="none" stroke="#60a5fa" stroke-width="2" />
+              <polygon points="246,68 237,62 238,71" fill="#60a5fa" />
+              <path d="M 246,92 Q 180,116 112,92" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="4 2" />
+              <polygon points="112,92 121,98 120,89" fill="#f87171" />
+
+              <!-- 底部状态条 -->
+              <rect x="34" y="156" width="292" height="28" rx="5" fill="#1e2430" stroke="#475569" />
+              <text id="ganSvgStatus" x="180" y="174" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">幕后迭代 ×1000 轮 ➔ 只把最真的雨夜撞击声放进第一段成片!</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">毒舌金耳朵质检：打回假声音，只放行真质感</h3>
+            <p class="shot-desc">
+              <strong>注意与第一幕呼应</strong>：第一段 MP4 我们听到的已经是最终真音效；这里镜头钻进幕后，揭秘 GAN 是怎么“骂”出这份真实感的——生成器反复交作业，判别器只要听出半点塑料感或棚拍假音，就立刻红章打回，直到雨夜沥青胎噪与铁皮撞击声彻底以假乱真才放行。
+            </p>
+            <!-- 互动演练：三轮打回喜剧节奏 -->
+            <div class="interactive-box">
+              <div class="interactive-head">
+                <span>🎬 喜剧节奏试排：点击查看 GAN 幕后三轮交锋</span>
+              </div>
+              <div class="gan-tabs">
+                <button class="tab-btn active" type="button" data-gan="1">第 1 轮交稿</button>
+                <button class="tab-btn" type="button" data-gan="2">第 2 轮交稿</button>
+                <button class="tab-btn" type="button" data-gan="3">第 1000 轮终稿</button>
+              </div>
+              <div class="gan-panel" id="ganPanel">
+                <span class="stamp reject">打回重做</span>
+                生成器端出备选撞击音，判别器皱眉：“听着像塑料玩具车相撞，太假，重做！”（注：此画面在幕后拆解段，不影响第一段成片质感）
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 无缝转场桥 2 → 3 -->
+    <div class="transition-bridge" role="region" aria-label="第二幕至第三幕无缝转场">
+      <span class="bridge-tag gold mono">无缝转场 2 → 3</span>
+      <div class="bridge-text">
+        <strong>怎么从四大模型燃向拉入“作曲算法百年历程”？</strong>
+        当 GAN 终稿点头放行、四层音轨完美叠成一条发光声波时，激昂配乐的第一声低音鼓轰然响起——发光声波瞬间变形拉直，变成 <strong>1919 年特雷门琴天线发出的复古电磁波</strong>，镜头一路向前狂飙，带观众 30 秒看穿百年进化史！
+      </div>
+      <span class="bridge-arrow mono">↘</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 第三幕：作曲算法模型的五个时代历程（激昂配乐 + 图片无缝切换）  -->
+    <!-- ========================================================= -->
+    <section id="act3" class="act-section">
+      <div class="act-head act3">
+        <div>
+          <div class="act-kicker mono">ACT 03 · 100-YEAR MONTAGE · 1:48 – 2:20</div>
+          <h2 class="act-title">第三幕｜作曲算法模型的五个时代历程</h2>
+        </div>
+        <div class="act-meta">
+          <span class="meta-chip">时长：约 32 秒（每阶段 ~6 秒）</span>
+          <span class="meta-chip">配乐：一首持续爬坡的激昂配乐</span>
+          <span class="meta-chip">画面：图片借形无缝切换（Match Cut）</span>
+        </div>
+      </div>
+
+      <div class="act-note">
+        <div><strong>调度原则：</strong>不背教科书年份表！用<strong>“一镜向前推 + 图片视觉锚点无缝接力”</strong>（波纹→圆盘→直线→网格→星图），配乐的音色随时代一层层叠加，让观众既看清五大阶段脉络，又爽到热血沸腾。</div>
+      </div>
+
+      <div class="board-grid grid-5">
+        <!-- 时代 1 -->
+        <article class="shot-card era-card">
+          <div class="shot-top">
+            <span class="shot-id mono">ERA 01</span>
+            <span class="shot-dur mono">1919s–1940s</span>
+          </div>
+          <div class="sketch-stage">
+            <svg viewBox="0 0 240 135">
+              <rect width="240" height="135" fill="#1b1814" />
+              <!-- 特雷门琴天线与电磁波 -->
+              <line x1="78" y1="22" x2="78" y2="112" stroke="#eab308" stroke-width="3" />
+              <circle cx="78" cy="58" r="18" fill="none" stroke="#fde047" stroke-width="1.4" opacity="0.7" />
+              <circle cx="78" cy="58" r="34" fill="none" stroke="#fde047" stroke-width="1.2" opacity="0.45" />
+              <circle cx="78" cy="58" r="50" fill="none" stroke="#fde047" stroke-width="1" opacity="0.25" />
+              <path d="M 142,66 Q 158,52 178,56 L 194,64" fill="none" stroke="#f5f5f4" stroke-width="2.5" stroke-linecap="round" />
+              <text x="12" y="124" fill="#d6d3d1" font-size="9">特雷门琴 · 隔空电磁发声</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">电子音乐早期研究</h3>
+            <p class="shot-desc">1919s–1940s。人类第一次尝试用电流和电磁场，而不只是木头与琴弦来造出声音。</p>
+            <div class="era-match">无缝接力：同心电磁波纹旋转 → 化作磁带转盘 ➔</div>
+          </div>
+        </article>
+
+        <!-- 时代 2 -->
+        <article class="shot-card era-card">
+          <div class="shot-top">
+            <span class="shot-id mono">ERA 02</span>
+            <span class="shot-dur mono">1940s 二战后</span>
+          </div>
+          <div class="sketch-stage">
+            <svg viewBox="0 0 240 135">
+              <rect width="240" height="135" fill="#1a1816" />
+              <!-- 开盘磁带双转盘 -->
+              <circle cx="74" cy="64" r="30" fill="none" stroke="#d97706" stroke-width="2.4" />
+              <circle cx="74" cy="64" r="8" fill="#d97706" />
+              <circle cx="166" cy="64" r="30" fill="none" stroke="#d97706" stroke-width="2.4" />
+              <circle cx="166" cy="64" r="8" fill="#d97706" />
+              <line x1="74" y1="94" x2="166" y2="94" stroke="#fbbf24" stroke-width="2" />
+              <text x="12" y="124" fill="#d6d3d1" font-size="9">磁带剪辑 · 具体音乐实验室</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">1940s 二战之后</h3>
+            <p class="shot-desc">战后电子仪器与磁带录音技术普及，音乐开始被剪接、拼贴、变速重塑。</p>
+            <div class="era-match">无缝接力：水平磁带条拉宽 → 变成打孔纸带 ➔</div>
+          </div>
+        </article>
+
+        <!-- 时代 3 -->
+        <article class="shot-card era-card">
+          <div class="shot-top">
+            <span class="shot-id mono">ERA 03</span>
+            <span class="shot-dur mono">1950s–1970s</span>
+          </div>
+          <div class="sketch-stage">
+            <svg viewBox="0 0 240 135">
+              <rect width="240" height="135" fill="#15191f" />
+              <!-- 计算机打孔纸带 -->
+              <rect x="20" y="42" width="200" height="44" rx="3" fill="#e7e5e4" opacity="0.16" stroke="#94a3b8" stroke-width="1.5" />
+              <g fill="#f59e0b">
+                <circle cx="42" cy="56" r="3.5" /><circle cx="62" cy="70" r="3.5" />
+                <circle cx="86" cy="54" r="3.5" /><circle cx="110" cy="66" r="3.5" />
+                <circle cx="136" cy="58" r="3.5" /><circle cx="164" cy="72" r="3.5" />
+                <circle cx="192" cy="56" r="3.5" />
+              </g>
+              <text x="12" y="124" fill="#cbd5e1" font-size="9">大型主机 · 数学概率写谱</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">早期实验 · 算法作曲</h3>
+            <p class="shot-desc">1950s–1970s。大型计算机接过笔，用数学公式和随机算法写出人类史上第一批电脑乐曲。</p>
+            <div class="era-match">无缝接力：纸带圆孔点亮 → 展开绿屏 MIDI 网格 ➔</div>
+          </div>
+        </article>
+
+        <!-- 时代 4 -->
+        <article class="shot-card era-card">
+          <div class="shot-top">
+            <span class="shot-id mono">ERA 04</span>
+            <span class="shot-dur mono">1980s–1990s</span>
+          </div>
+          <div class="sketch-stage">
+            <svg viewBox="0 0 240 135">
+              <rect width="240" height="135" fill="#0f1b17" />
+              <!-- 绿色荧光 MIDI 钢琴卷帘 -->
+              <g stroke="#14532d" stroke-width="1">
+                <line x1="16" y1="32" x2="224" y2="32" /><line x1="16" y1="54" x2="224" y2="54" />
+                <line x1="16" y1="76" x2="224" y2="76" /><line x1="16" y1="98" x2="224" y2="98" />
+              </g>
+              <rect x="28" y="56" width="38" height="14" rx="2" fill="#22c55e" />
+              <rect x="74" y="34" width="46" height="14" rx="2" fill="#4ade80" />
+              <rect x="128" y="78" width="36" height="14" rx="2" fill="#22c55e" />
+              <rect x="170" y="56" width="44" height="14" rx="2" fill="#86efac" />
+              <text x="12" y="124" fill="#86efac" font-size="9">MIDI 协议 · 乐理规则库</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">规则驱动 · 智能作曲</h3>
+            <p class="shot-desc">1980s–1990s。把和声学与乐理写成知识规则，电脑开始模仿大师风格严谨编曲。</p>
+            <div class="era-match">无缝接力：像素网格炸裂 → 汇聚成神经网络星图 ➔</div>
+          </div>
+        </article>
+
+        <!-- 时代 5 -->
+        <article class="shot-card era-card">
+          <div class="shot-top">
+            <span class="shot-id mono">ERA 05</span>
+            <span class="shot-dur mono">2000s–至今</span>
+          </div>
+          <div class="sketch-stage">
+            <svg viewBox="0 0 240 135">
+              <rect width="240" height="135" fill="#101424" />
+              <!-- 深度学习多模态星图与声浪 -->
+              <g stroke="#60a5fa" stroke-width="1.2" opacity="0.65">
+                <line x1="42" y1="44" x2="120" y2="66" /><line x1="42" y1="92" x2="120" y2="66" />
+                <line x1="120" y1="66" x2="196" y2="42" /><line x1="120" y1="66" x2="196" y2="92" />
+                <line x1="120" y1="66" x2="120" y2="24" />
+              </g>
+              <circle cx="42" cy="44" r="5" fill="#93c5fd" />
+              <circle cx="42" cy="92" r="5" fill="#93c5fd" />
+              <circle cx="120" cy="66" r="10" fill="#3b82f6" stroke="#fff" stroke-width="2" />
+              <circle cx="196" cy="42" r="6" fill="#34d399" />
+              <circle cx="196" cy="92" r="6" fill="#fbbf24" />
+              <text x="12" y="124" fill="#bfdbfe" font-size="9">深度学习 · 看懂画面直接配乐</text>
+            </svg>
+          </div>
+          <div class="shot-body">
+            <h3 class="shot-title">深度学习 · AI 作曲</h3>
+            <p class="shot-desc">2000s–至今。不再靠人工写死规则，大模型听完海量音乐、看懂画面情绪，端到端直接创作。</p>
+            <div class="era-match">无缝接力：激昂鼓点顶峰一声快门 ➔ 切入现实应用！</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 无缝转场桥 3 → 4 -->
+    <div class="transition-bridge" role="region" aria-label="第三幕至第四幕无缝转场">
+      <span class="bridge-tag teal mono">无缝转场 3 → 4</span>
+      <div class="bridge-text">
+        <strong>历史收束进当下生活：</strong>
+        激昂的百年进化配乐在最后一记高潮重拍上“咔嚓”一声切干净——像相机快门，把镜头拉回每个普通创作者每天都在用的三个真实舞台：<strong>美食探店 Vlog → 情感 VCR → Vibe Motion 压轴音效实演</strong>。
+      </div>
+      <span class="bridge-arrow mono">↘</span>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 第四幕：现实应用场景 + Vibe Motion 压轴创意选择              -->
+    <!-- ========================================================= -->
+    <section id="act4" class="act-section">
+      <div class="act-head act4">
+        <div>
+          <div class="act-kicker mono">ACT 04 · REAL-WORLD IMPACT & FINALE · 2:20 – 3:00</div>
+          <h2 class="act-title">第四幕｜日常创作落地与 Vibe Motion 压轴演示</h2>
+        </div>
+        <div class="act-meta">
+          <span class="meta-chip">时长：约 40 秒</span>
+          <span class="meta-chip">节奏：Vlog/VCR 快切铺垫 → Vibe Motion 压轴惊艳</span>
+        </div>
+      </div>
+
+      <div class="finale-grid">
+        <!-- 左侧：Vlog & VCR 快切双连 -->
+        <div class="mini-stack">
+          <article class="shot-card">
+            <div class="shot-top">
+              <span class="shot-id mono">SCENE 4.1 · 美食 / 探店 VLOG</span>
+              <span class="shot-dur mono">2:20 – 2:27 (7s)</span>
+            </div>
+            <div class="sketch-stage">
+              <svg viewBox="0 0 320 180">
+                <rect width="320" height="180" fill="#1e1712" />
+                <!-- 餐盘与热气 -->
+                <ellipse cx="160" cy="112" rx="74" ry="32" fill="#2c221b" stroke="#f59e0b" stroke-width="2" />
+                <path d="M 134,82 Q 126,62 138,44 M 162,78 Q 154,56 166,38 M 190,82 Q 182,62 194,44" fill="none" stroke="#fde68a" stroke-width="2" opacity="0.7" />
+                <!-- 轻快跳动的波形点 -->
+                <g fill="#fb923c">
+                  <rect x="44" y="152" width="14" height="10" rx="2" /><rect x="66" y="144" width="14" height="18" rx="2" />
+                  <rect x="88" y="148" width="14" height="14" rx="2" /><rect x="110" y="138" width="14" height="24" rx="2" />
+                  <rect x="132" y="148" width="14" height="14" rx="2" /><rect x="154" y="142" width="14" height="20" rx="2" />
+                </g>
+                <text x="16" y="24" fill="#fed7aa" font-size="10">热油滋啦 / 拉丝特写 · 自动贴合轻快 CityPop 节拍</text>
+              </svg>
+            </div>
+            <div class="shot-body">
+              <h3 class="shot-title">美食 / 探店 Vlog：保留烟火气，秒出松弛感</h3>
+              <p class="shot-desc">AI 自动避让咀嚼和说话人声频段，为烤肉滋啦、咖啡拉花精准垫上轻盈跳脱的爵士/CityPop，再也不用翻两小时版权曲库。</p>
+            </div>
+          </article>
+
+          <article class="shot-card">
+            <div class="shot-top">
+              <span class="shot-id mono">SCENE 4.2 · 情感 / 纪念 VCR</span>
+              <span class="shot-dur mono">2:27 – 2:34 (7s)</span>
+            </div>
+            <div class="sketch-stage">
+              <svg viewBox="0 0 320 180">
+                <rect width="320" height="180" fill="#171923" />
+                <!-- 胶片慢镜头笑脸剪影 + 渐强弦乐弧线 -->
+                <rect x="34" y="26" width="252" height="114" rx="6" fill="#232738" stroke="#94a3b8" stroke-width="1.4" />
+                <circle cx="128" cy="74" r="18" fill="#cbd5e1" opacity="0.75" />
+                <circle cx="192" cy="70" r="20" fill="#e2e8f0" opacity="0.88" />
+                <path d="M 34,132 Q 160,124 286,58" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+                <text x="16" y="164" fill="#bae6fd" font-size="10">毕业 / 团队成长慢镜头 · 钢琴顺滑推向温暖弦乐高潮</text>
+              </svg>
+            </div>
+            <div class="shot-body">
+              <h3 class="shot-title">VCR 视频：踩准每一秒情绪拐点</h3>
+              <p class="shot-desc">识别画面里的慢动作、回头笑脸与字幕落点，钢琴轻柔铺垫、弦乐在情绪最高点精准推起，普通素材立刻有电影温度。</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- 右侧：Vibe Motion 压轴实演（3套备选方案可切换试排） -->
+        <div class="vm-showcase">
+          <div class="vm-header">
+            <span class="vm-header-title">✨ SCENE 4.3 压轴重头戏 · Vibe Motion 场景音效与配乐（2:34 – 3:00）</span>
+            <span class="meta-chip">点击下方切换 3 套压轴备选调度</span>
+          </div>
+
+          <div class="vm-body">
+            <div class="vm-tabs" role="tablist" aria-label="Vibe Motion 压轴备选方案">
+              <button class="tab-btn active" type="button" data-vm="A">方案 A（推荐）· 一画双味玻璃 UI 动效</button>
+              <button class="tab-btn" type="button" data-vm="B">方案 B · 物理滚珠 ASMR 节拍机关</button>
+              <button class="tab-btn" type="button" data-vm="C">方案 C · 产品卡片 / 数据生长动画</button>
+            </div>
+
+            <!-- 动态切换的 Vibe Motion 草图视口 -->
+            <div class="sketch-stage" id="vmStage">
+              <!-- JS 初始化填充 -->
+            </div>
+
+            <div>
+              <h3 class="shot-title" id="vmTitle" style="margin-bottom:6px;"></h3>
+              <p class="shot-desc" id="vmDesc"></p>
+            </div>
+
+            <div class="vm-beats" id="vmBeats">
+              <!-- JS 填充 3 个节拍 -->
+            </div>
+
+            <div class="act-note" style="margin:4px 0 0; background:#eef7f6; border-color:rgba(15,118,110,0.22);">
+              <div><strong>收尾落版（2:53 – 3:00）：</strong>画面左右分屏——<strong>左半屏</strong>闪回开头的 1994 河北雨夜电影感，<strong>右半屏</strong>定格此刻丝滑呼吸的 Vibe Motion。一冷一暖、一写实一现代，一句话点题收束全片。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 导演试排自检栏 -->
+    <section class="director-checklist">
+      <div class="checklist-title">试排自检：这套调度为什么能抓人、不沉闷？</div>
+      <div class="checklist-grid">
+        <div class="check-item">
+          <strong>1. 第一段零干扰，信任先立住</strong>
+          1994 雨夜 MP4 全程放真实适配的 AI 声音、不加多余动画，观众先被故事和配乐本身震住，后面才有强烈好奇心听原理。
+        </div>
+        <div class="check-item">
+          <strong>2. 四个模型在“同一块舞台”接力</strong>
+          不用换四个毫不相干的例子，始终围绕刚才那场雨夜车祸拆招：规划标点 → 地图过渡 → 三门记忆 → 幕后质检，一气呵成。
+        </div>
+        <div class="check-item">
+          <strong>3. 情绪有四次呼吸起伏</strong>
+          开场冷峻惊悚 → 中段拆解带轻喜剧反差 → 百年历程激昂狂飙 → 结尾 Vibe Motion 丝滑解压，3 分钟绝无平淡尿点。
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 1. VAE 情绪地图插值交互试排
+    (function initVaeDemo() {
+      const slider = document.getElementById('vaeSlider');
+      const pctEl = document.getElementById('vaePct');
+      const descEl = document.getElementById('vaeDesc');
+      const dot = document.getElementById('vaeSvgDot');
+      const glow = document.getElementById('vaeSvgDotGlow');
+      const label = document.getElementById('vaeSvgLabel');
+
+      function update(val) {
+        const t = val / 100;
+        const x = 94 + (282 - 94) * t;
+        const y = 134 + (52 - 134) * t;
+        dot.setAttribute('cx', x.toFixed(1));
+        dot.setAttribute('cy', y.toFixed(1));
+        glow.setAttribute('cx', x.toFixed(1));
+        glow.setAttribute('cy', y.toFixed(1));
+        label.setAttribute('x', Math.min(x + 10, 212).toFixed(1));
+        label.setAttribute('y', (y + 16).toFixed(1));
+        pctEl.textContent = val + '%';
+
+        if (val <= 15) {
+          label.textContent = 'A点 · 车内冷清大提琴';
+          descEl.textContent = '当前坐标：纯粹低沉大提琴，雨夜车内的孤冷氛围。';
+        } else if (val < 45) {
+          label.textContent = '过渡 ' + val + '% · 暗流浮现';
+          descEl.textContent = '当前坐标：大提琴为主，底鼓微弱心跳开始渗入。';
+        } else if (val <= 60) {
+          label.textContent = '中间态 ' + val + '% · 丝滑融合';
+          descEl.textContent = '当前坐标：大提琴余韵 + 心跳弦乐各占一半，无痕过渡。';
+        } else if (val < 88) {
+          label.textContent = '过渡 ' + val + '% · 危机逼近';
+          descEl.textContent = '当前坐标：弦乐切分音提速，紧张感全面接管画面。';
+        } else {
+          label.textContent = 'B点 · 撞前急促弦乐';
+          descEl.textContent = '当前坐标：极速心跳弦乐，直指撞车爆发前那一秒！';
+        }
+      }
+
+      slider.addEventListener('input', (e) => update(Number(e.target.value)));
+      update(50);
+    })();
+
+    // 2. GAN 幕后质检三轮交锋试排
+    (function initGanDemo() {
+      const buttons = document.querySelectorAll('[data-gan]');
+      const panel = document.getElementById('ganPanel');
+      const svgStatus = document.getElementById('ganSvgStatus');
+
+      const rounds = {
+        '1': {
+          html: '<span class="stamp reject">打回重做</span>生成器端出第 1 版撞击音，判别器皱眉：“听着像塑料玩具车相撞，太假，重做！”（仅在幕后拆解动画展示，第一段 MP4 全程为真声音）',
+          svg: '第 1 轮：声音发虚像塑料玩具 ❌ 判别器红章打回!'
+        },
+        '2': {
+          html: '<span class="stamp reject">再次打回</span>生成器满头大汗加了重低音，判别器推推眼镜：“少了 1994 暴雨巷子的湿滑混响，像在干棚里录的，继续改！”',
+          svg: '第 2 轮：缺雨夜湿滑空气混响 ❌ 判别器继续打回!'
+        },
+        '3': {
+          html: '<span class="stamp pass">质检放行</span>鬼畜快进 1000 轮后，湿漉漉沥青胎噪 + 老丰田闷重铁皮撞击声炸出！判别器终于点头——这就是第一段成片里以假乱真的声音！',
+          svg: '第 1000 轮：湿滑雨夜铁皮撞击以假乱真 ✔ 放行进成片!'
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const data = rounds[btn.dataset.gan];
+          panel.innerHTML = data.html;
+          svgStatus.textContent = data.svg;
+        });
+      });
+    })();
+
+    // 3. 第四幕 Vibe Motion 压轴 3 套备选方案切换
+    (function initVibeMotionTabs() {
+      const tabs = document.querySelectorAll('[data-vm]');
+      const stage = document.getElementById('vmStage');
+      const titleEl = document.getElementById('vmTitle');
+      const descEl = document.getElementById('vmDesc');
+      const beatsEl = document.getElementById('vmBeats');
+
+      const plans = {
+        A: {
+          title: '方案 A（主推）：一画双味 · 磨砂玻璃 UI 卡片变形记',
+          desc: '与开头“阴郁写实雨夜”形成极致视觉反差！先用 2 秒静音让人觉得这只是个冷冰冰的动效，再“啪”地激活声音，紧接着一滑切换“冷峻赛博 vs 温暖手作”双氛围——把 Vibe（氛围）和 Motion（动态）直接演透。',
+          beats: [
+            { t: '01 · 2秒静音对比', d: '液态光球落下分裂为三张玻璃卡片，无声时显得像没通电的标本。' },
+            { t: '02 · 全帧卡点唤醒', d: '打开 AI 音轨：空气抽吸 Whoosh + 卡片吸附咔哒 Click + 落位低频震颤，瞬间活了！' },
+            { t: '03 · 一键切双情绪', d: '竖线扫过：左半屏冷峻金属电音，右半屏秒切温暖木块轻敲 + 黑胶律动。' }
+          ],
+          svg: `
+            <span class="stage-badge" style="background:rgba(15,118,110,0.92)">推荐压轴 · 强反差 + 高级感</span>
+            <svg viewBox="0 0 420 236">
+              <defs>
+                <linearGradient id="vmBgA1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#13293d"/>
+                </linearGradient>
+                <linearGradient id="vmBgA2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2c1f16"/><stop offset="100%" stop-color="#432c1d"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="210" height="236" fill="url(#vmBgA1)"/>
+              <rect x="210" y="0" width="210" height="236" fill="url(#vmBgA2)"/>
+              <!-- 分割切换线 -->
+              <line x1="210" y1="0" x2="210" y2="236" stroke="#2dd4bf" stroke-width="2.5"/>
+              <circle cx="210" cy="118" r="14" fill="#0f766e" stroke="#fff" stroke-width="2"/>
+              <text x="210" y="122" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">⇄</text>
+              <!-- 悬浮磨砂卡片 -->
+              <rect x="34" y="54" width="142" height="86" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.6"/>
+              <circle cx="64" cy="84" r="12" fill="#38bdf8" opacity="0.8"/>
+              <rect x="86" y="76" width="72" height="8" rx="4" fill="#bae6fd"/>
+              <rect x="86" y="92" width="52" height="6" rx="3" fill="#7dd3fc" opacity="0.7"/>
+              <text x="105" y="170" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">冷峻赛博风</text>
+              <text x="105" y="188" text-anchor="middle" fill="#94a3b8" font-size="9.5">晶体泛音 + 电子微机械咔哒</text>
+
+              <rect x="244" y="54" width="142" height="86" rx="12" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1.6"/>
+              <circle cx="274" cy="84" r="12" fill="#f59e0b" opacity="0.88"/>
+              <rect x="296" y="76" width="72" height="8" rx="4" fill="#fde68a"/>
+              <rect x="296" y="92" width="52" height="6" rx="3" fill="#fcd34d" opacity="0.75"/>
+              <text x="315" y="170" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">温暖手作风</text>
+              <text x="315" y="188" text-anchor="middle" fill="#d6d3d1" font-size="9.5">木质轻敲 + 黑胶松弛律动</text>
+              <text x="210" y="220" text-anchor="middle" fill="#e2e8f0" font-size="10">同一段 8 秒 Motion，滑块一拉瞬间切换整套氛围音效</text>
+            </svg>`
+        },
+        B: {
+          title: '方案 B（超解压）：极简物理滚珠机关 · ASMR 节拍器',
+          desc: '一颗哑光金属小球在撞色几何轨道里滚落、弹跳、穿拱门、入水。每次物理碰撞既发出极度解压的拟真材质音，又严丝合缝踩在电子/Lo-fi 鼓点上——声音直接长在动作里，天然高完播率。',
+          beats: [
+            { t: '01 · 滚落撞木块', d: '小球沿斜坡加速滚动（低频沙沙摩擦）➔ 撞击木板发出清脆“嗒”！' },
+            { t: '02 · 弹簧弹射过门', d: '压弯弹性垫发出“嘣”的合成器贝斯弹跳，穿过霓虹门触发高频光扫。' },
+            { t: '03 · 入水涟漪收拍', d: '“咚”一声落入水杯泛起光圈，恰好成为整段 Lo-fi 乐句的休止重拍。' }
+          ],
+          svg: `
+            <span class="stage-badge" style="background:rgba(15,118,110,0.92)">极度解压 · 多巴胺卡点</span>
+            <svg viewBox="0 0 420 236">
+              <rect width="420" height="236" fill="#131922"/>
+              <!-- 轨道1 -->
+              <line x1="28" y1="54" x2="178" y2="104" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="96" cy="70" r="11" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
+              <!-- 弹簧弹射抛物线 -->
+              <rect x="176" y="128" width="44" height="10" rx="5" fill="#2dd4bf"/>
+              <path d="M 198,122 Q 254,32 328,136" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+              <!-- 发光拱门 -->
+              <path d="M 244,104 A 24,24 0 0 1 284,104" fill="none" stroke="#f472b6" stroke-width="4"/>
+              <!-- 水杯与涟漪 -->
+              <path d="M 304,140 L 312,188 L 368,188 L 376,140" fill="rgba(56,189,248,0.16)" stroke="#7dd3fc" stroke-width="2"/>
+              <ellipse cx="340" cy="144" rx="28" ry="6" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
+              <text x="64" y="42" fill="#fde68a" font-size="10">① 撞木“嗒”</text>
+              <text x="200" y="156" text-anchor="middle" fill="#5eead4" font-size="10">② 弹簧“嘣”</text>
+              <text x="340" y="208" text-anchor="middle" fill="#bae6fd" font-size="10">③ 入水“咚”卡正拍</text>
+            </svg>`
+        },
+        C: {
+          title: '方案 C（强刚需）：产品界面 / 数据海报生长动画',
+          desc: '最贴近自媒体博主、设计师与独立开发者的日常刚需：一张极简白底界面从线条迅速长出标题、柱状图弹跳、点赞粒子炸开，AI 自动配齐苹果发布会级别的精准 UI 音效与律动 BGM。',
+          beats: [
+            { t: '01 · 线框展开', d: '页面框架弹开，配清脆纸张/空气滑行 Whoosh，瞬间建立节奏感。' },
+            { t: '02 · 数据柱逐个跳升', d: '四根数据柱依次弹出，AI 配出四连升调马林巴音符，越看越爽。' },
+            { t: '03 · 点赞粒子定版', d: '光标“咔哒”点下按钮，彩带粒子炸开，配清亮叮咚和弦完美收尾。' }
+          ],
+          svg: `
+            <span class="stage-badge" style="background:rgba(15,118,110,0.92)">产品演示刚需 · 发布会质感</span>
+            <svg viewBox="0 0 420 236">
+              <rect width="420" height="236" fill="#161922"/>
+              <!-- 界面卡片 -->
+              <rect x="64" y="32" width="292" height="162" rx="14" fill="#212635" stroke="#64748b" stroke-width="1.6"/>
+              <rect x="88" y="54" width="110" height="12" rx="6" fill="#e2e8f0"/>
+              <rect x="88" y="74" width="74" height="7" rx="3.5" fill="#64748b"/>
+              <!-- 跳动柱状图 -->
+              <rect x="92" y="132" width="26" height="40" rx="4" fill="#38bdf8"/>
+              <rect x="132" y="114" width="26" height="58" rx="4" fill="#60a5fa"/>
+              <rect x="172" y="96" width="26" height="76" rx="4" fill="#2dd4bf"/>
+              <rect x="212" y="76" width="26" height="96" rx="4" fill="#fbbf24"/>
+              <!-- 按钮与粒子 -->
+              <rect x="266" y="136" width="66" height="28" rx="14" fill="#10b981"/>
+              <text x="299" y="154" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">PLAY ▶</text>
+              <g fill="#fde047">
+                <circle cx="298" cy="116" r="3"/><circle cx="322" cy="120" r="2.5"/><circle cx="276" cy="122" r="2.5"/>
+              </g>
+              <text x="210" y="216" text-anchor="middle" fill="#cbd5e1" font-size="10">柱状图弹跳 → 升调音阶 · 按钮点击 → 粒子叮咚收束</text>
+            </svg>`
+        }
+      };
+
+      function render(key) {
+        const p = plans[key];
+        stage.innerHTML = p.svg;
+        titleEl.textContent = p.title;
+        descEl.textContent = p.desc;
+        beatsEl.innerHTML = p.beats
+          .map((b) => `<div class="vm-beat"><strong>${b.t}</strong>${b.d}</div>`)
+          .join('');
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          render(tab.dataset.vm);
+        });
+      });
+
+      render('A');
+    })();
+  </script>
+</body>
+</html>
