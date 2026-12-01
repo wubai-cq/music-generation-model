@@ -6,3 +6,9 @@ dist/
 *.md
 *.jpg
 *.pdf
+frames/
+stills/
+*.wav
+*.blend
+*.blend1
+*.mp4

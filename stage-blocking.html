@@ -844,8 +844,8 @@
           </a>
           <a href="#act4" class="t-seg seg-4">
             <span class="t-time mono">2:20 – 3:00 (40s)</span>
-            <span class="t-name">第四幕 · 落地 & Vibe Motion</span>
-            <span class="t-mood">共鸣 ➔ 极度丝滑收尾</span>
+            <span class="t-name">第四幕 · 落地 & 五声雨夜重谱</span>
+            <span class="t-mood">换中国曲库 ➔ 四模型合体谱曲</span>
           </a>
         </div>
 
@@ -880,7 +880,7 @@
             <circle cx="768" cy="12" r="4.5" fill="#b7791f" />
             <text x="698" y="13" font-size="10.5" font-weight="700" fill="#b7791f">百年史诗燃点</text>
             <circle cx="945" cy="20" r="4.5" fill="#0f766e" />
-            <text x="874" y="13" font-size="10.5" font-weight="700" fill="#0f766e">Vibe Motion爽点</text>
+            <text x="854" y="13" font-size="10.5" font-weight="700" fill="#0f766e">五声雨夜重谱高点</text>
           </svg>
         </div>
       </div>
@@ -1612,36 +1612,56 @@
           </article>
         </div>
 
-        <!-- 右侧：Vibe Motion 压轴实演（3套备选方案可切换试排） -->
+        <!-- 右侧：Vibe Motion 代码压轴实演 · 换进中国五声音阶曲库，四模型合体为雨夜谱曲 -->
         <div class="vm-showcase">
           <div class="vm-header">
-            <span class="vm-header-title">✨ SCENE 4.3 压轴重头戏 · Vibe Motion 场景音效与配乐（2:34 – 3:00）</span>
-            <span class="meta-chip">点击下方切换 3 套压轴备选调度</span>
+            <span class="vm-header-title">🎼 SCENE 4.3 压轴重头戏 · 换入「中国五声音阶曲库」，四模型现场为雨夜谱曲（2:34 – 3:00）</span>
+            <span class="meta-chip">初稿定案 · 极简水墨乐谱 Vibe Motion</span>
           </div>
 
           <div class="vm-body">
-            <div class="vm-tabs" role="tablist" aria-label="Vibe Motion 压轴备选方案">
-              <button class="tab-btn active" type="button" data-vm="A">方案 A（推荐）· 一画双味玻璃 UI 动效</button>
-              <button class="tab-btn" type="button" data-vm="B">方案 B · 物理滚珠 ASMR 节拍机关</button>
-              <button class="tab-btn" type="button" data-vm="C">方案 C · 产品卡片 / 数据生长动画</button>
+            <div class="vm-tabs" role="tablist" aria-label="五声音阶四步谱曲试排">
+              <button class="tab-btn active" type="button" data-penta-step="1">① Transformer 定起承转合</button>
+              <button class="tab-btn" type="button" data-penta-step="2">② VAE 五声星图过渡</button>
+              <button class="tab-btn" type="button" data-penta-step="3">③ LSTM 守首尾韵脚</button>
+              <button class="tab-btn" type="button" data-penta-step="4">④ GAN 注入真实雨夜质感</button>
+              <button class="tab-btn" type="button" id="pentaAutoBtn">▶ 自动四步合成</button>
             </div>
 
-            <!-- 动态切换的 Vibe Motion 草图视口 -->
-            <div class="sketch-stage" id="vmStage">
-              <!-- JS 初始化填充 -->
+            <!-- 极简克制的代码 Vibe Motion 实时试排画布 -->
+            <div class="sketch-stage" style="background:#0f1318;">
+              <span class="stage-badge" id="pentaBadge" style="background:rgba(15,118,110,0.92); z-index:2;">代码实时试排 · 第 1 层：Transformer 规划雨夜起承转合</span>
+              <canvas id="pentaVibeCanvas" width="640" height="360" style="width:100%;height:100%;display:block;"></canvas>
             </div>
 
             <div>
-              <h3 class="shot-title" id="vmTitle" style="margin-bottom:6px;"></h3>
-              <p class="shot-desc" id="vmDesc"></p>
+              <h3 class="shot-title" style="margin-bottom:6px;">把西洋配乐库换成「宫商角徵羽」：四模型合体，现场谱出一首中式雨夜电影配乐</h3>
+              <p class="shot-desc">
+                紧扣本期<strong>作曲算法模型</strong>中心思想，并与第一幕 1994 河北雨夜优雅呼应：画面极简克制、绝不嘈杂——把模型底层的乐曲语料库换成<strong>中国传统五声音阶（宫、商、角、徵、羽）与民族器乐（洞箫、古筝、大鼓）</strong>，用代码 Vibe Motion 逐层点亮四大模型，让观众亲眼看着一首空灵动人的东方雨夜配乐从零诞生。
+              </p>
             </div>
 
-            <div class="vm-beats" id="vmBeats">
-              <!-- JS 填充 3 个节拍 -->
+            <div class="vm-beats" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+              <div class="vm-beat" data-penta-card="1" style="border-color: var(--act4-accent); background:#f2fbfa;">
+                <strong>① Transformer · 先定起承转合</strong>
+                雨夜时间轴干净展开，先标出「起（落雨）→ 承（孤巷）→ 转（回眸）→ 合（余韵）」的停顿与重音结构。
+              </div>
+              <div class="vm-beat" data-penta-card="2">
+                <strong>② VAE · 五声音阶星图滑行过渡</strong>
+                画面亮起「宫·商·角·徵·羽」坐标点，在孤寂洞箫与清越古筝之间取中间值，旋律如水墨自然融通。
+              </div>
+              <div class="vm-beat" data-penta-card="3">
+                <strong>③ LSTM · 锁死开头四音，照应尾声</strong>
+                开篇的四个雨夜五声主音锁定在顶轨，行至尾声如期复现——像古诗押韵般首尾贯通，绝不断片。
+              </div>
+              <div class="vm-beat" data-penta-card="4">
+                <strong>④ GAN · 打磨拨弦与细雨叩瓦质感</strong>
+                最后一层叠加真实空气混响、古筝微颤与细雨轻叩青瓦声，四层合一，优美动人的中式雨夜配乐完整流淌！
+              </div>
             </div>
 
             <div class="act-note" style="margin:4px 0 0; background:#eef7f6; border-color:rgba(15,118,110,0.22);">
-              <div><strong>收尾落版（2:53 – 3:00）：</strong>画面左右分屏——<strong>左半屏</strong>闪回开头的 1994 河北雨夜电影感，<strong>右半屏</strong>定格此刻丝滑呼吸的 Vibe Motion。一冷一暖、一写实一现代，一句话点题收束全片。</div>
+              <div><strong>收尾落版（2:55 – 3:00）：</strong>四层代码轨迹在暗墨底色上汇成一幅流动的水墨声波画，中式雨夜配乐余韵袅袅收束。画外音一句点题：<em>“换一套曲库，四个模型就能把同一场雨夜，谱成截然不同的东方诗意——这就是作曲算法模型的魅力。”</em></div>
             </div>
           </div>
         </div>
@@ -1650,19 +1670,19 @@
 
     <!-- 导演试排自检栏 -->
     <section class="director-checklist">
-      <div class="checklist-title">试排自检：这套调度为什么能抓人、不沉闷？</div>
+      <div class="checklist-title">试排自检（初稿定案版）：为什么逻辑严密、审美在线？</div>
       <div class="checklist-grid">
         <div class="check-item">
-          <strong>1. 第一段零干扰，信任先立住</strong>
+          <strong>1. 第一段零干扰，真实感立住</strong>
           1994 雨夜 MP4 全程放真实适配的 AI 声音、不加多余动画，观众先被故事和配乐本身震住，后面才有强烈好奇心听原理。
         </div>
         <div class="check-item">
           <strong>2. 四个模型在“同一块舞台”接力</strong>
-          不用换四个毫不相干的例子，始终围绕刚才那场雨夜车祸拆招：规划标点 → 地图过渡 → 三门记忆 → 幕后质检，一气呵成。
+          围绕 1994 雨夜拆招：Transformer 定骨架 → VAE 做过渡 → LSTM 守连贯 → GAN 磨质感，逻辑一气呵成。
         </div>
         <div class="check-item">
-          <strong>3. 情绪有四次呼吸起伏</strong>
-          开场冷峻惊悚 → 中段拆解带轻喜剧反差 → 百年历程激昂狂飙 → 结尾 Vibe Motion 丝滑解压，3 分钟绝无平淡尿点。
+          <strong>3. 压轴紧扣中心思想，优雅收尾</strong>
+          把配乐库换成中国五声音阶（宫商角徵羽），用极简代码 Vibe Motion 逐层演完四模型合体谱曲，既呼应雨夜、又诞生出真正优美的作品。
         </div>
       </div>
     </section>
@@ -1745,136 +1765,338 @@
       });
     })();
 
-    // 3. 第四幕 Vibe Motion 压轴 3 套备选方案切换
-    (function initVibeMotionTabs() {
-      const tabs = document.querySelectorAll('[data-vm]');
-      const stage = document.getElementById('vmStage');
-      const titleEl = document.getElementById('vmTitle');
-      const descEl = document.getElementById('vmDesc');
-      const beatsEl = document.getElementById('vmBeats');
+    // 3. 第四幕压轴：中国五声音阶曲库 × 四模型逐层谱曲（极简水墨 Vibe Motion 实时试排）
+    (function initPentaVibeCanvas() {
+      const canvas = document.getElementById('pentaVibeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
 
-      const plans = {
-        A: {
-          title: '方案 A（主推）：一画双味 · 磨砂玻璃 UI 卡片变形记',
-          desc: '与开头“阴郁写实雨夜”形成极致视觉反差！先用 2 秒静音让人觉得这只是个冷冰冰的动效，再“啪”地激活声音，紧接着一滑切换“冷峻赛博 vs 温暖手作”双氛围——把 Vibe（氛围）和 Motion（动态）直接演透。',
-          beats: [
-            { t: '01 · 2秒静音对比', d: '液态光球落下分裂为三张玻璃卡片，无声时显得像没通电的标本。' },
-            { t: '02 · 全帧卡点唤醒', d: '打开 AI 音轨：空气抽吸 Whoosh + 卡片吸附咔哒 Click + 落位低频震颤，瞬间活了！' },
-            { t: '03 · 一键切双情绪', d: '竖线扫过：左半屏冷峻金属电音，右半屏秒切温暖木块轻敲 + 黑胶律动。' }
-          ],
-          svg: `
-            <span class="stage-badge" style="background:rgba(15,118,110,0.92)">推荐压轴 · 强反差 + 高级感</span>
-            <svg viewBox="0 0 420 236">
-              <defs>
-                <linearGradient id="vmBgA1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#13293d"/>
-                </linearGradient>
-                <linearGradient id="vmBgA2" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#2c1f16"/><stop offset="100%" stop-color="#432c1d"/>
-                </linearGradient>
-              </defs>
-              <rect x="0" y="0" width="210" height="236" fill="url(#vmBgA1)"/>
-              <rect x="210" y="0" width="210" height="236" fill="url(#vmBgA2)"/>
-              <!-- 分割切换线 -->
-              <line x1="210" y1="0" x2="210" y2="236" stroke="#2dd4bf" stroke-width="2.5"/>
-              <circle cx="210" cy="118" r="14" fill="#0f766e" stroke="#fff" stroke-width="2"/>
-              <text x="210" y="122" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">⇄</text>
-              <!-- 悬浮磨砂卡片 -->
-              <rect x="34" y="54" width="142" height="86" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.6"/>
-              <circle cx="64" cy="84" r="12" fill="#38bdf8" opacity="0.8"/>
-              <rect x="86" y="76" width="72" height="8" rx="4" fill="#bae6fd"/>
-              <rect x="86" y="92" width="52" height="6" rx="3" fill="#7dd3fc" opacity="0.7"/>
-              <text x="105" y="170" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">冷峻赛博风</text>
-              <text x="105" y="188" text-anchor="middle" fill="#94a3b8" font-size="9.5">晶体泛音 + 电子微机械咔哒</text>
+      const stepBtns = document.querySelectorAll('[data-penta-step]');
+      const stepCards = document.querySelectorAll('[data-penta-card]');
+      const autoBtn = document.getElementById('pentaAutoBtn');
+      const badge = document.getElementById('pentaBadge');
 
-              <rect x="244" y="54" width="142" height="86" rx="12" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="1.6"/>
-              <circle cx="274" cy="84" r="12" fill="#f59e0b" opacity="0.88"/>
-              <rect x="296" y="76" width="72" height="8" rx="4" fill="#fde68a"/>
-              <rect x="296" y="92" width="52" height="6" rx="3" fill="#fcd34d" opacity="0.75"/>
-              <text x="315" y="170" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">温暖手作风</text>
-              <text x="315" y="188" text-anchor="middle" fill="#d6d3d1" font-size="9.5">木质轻敲 + 黑胶松弛律动</text>
-              <text x="210" y="220" text-anchor="middle" fill="#e2e8f0" font-size="10">同一段 8 秒 Motion，滑块一拉瞬间切换整套氛围音效</text>
-            </svg>`
+      const stepInfo = {
+        1: {
+          badge: '代码实时试排 · 第 1 层：Transformer 标出雨夜「起 · 承 · 转 · 合」',
+          cue: '🎵 听觉层 1：清脆古鼓轻点节拍骨架，先定留白停顿与重音位置'
         },
-        B: {
-          title: '方案 B（超解压）：极简物理滚珠机关 · ASMR 节拍器',
-          desc: '一颗哑光金属小球在撞色几何轨道里滚落、弹跳、穿拱门、入水。每次物理碰撞既发出极度解压的拟真材质音，又严丝合缝踩在电子/Lo-fi 鼓点上——声音直接长在动作里，天然高完播率。',
-          beats: [
-            { t: '01 · 滚落撞木块', d: '小球沿斜坡加速滚动（低频沙沙摩擦）➔ 撞击木板发出清脆“嗒”！' },
-            { t: '02 · 弹簧弹射过门', d: '压弯弹性垫发出“嘣”的合成器贝斯弹跳，穿过霓虹门触发高频光扫。' },
-            { t: '03 · 入水涟漪收拍', d: '“咚”一声落入水杯泛起光圈，恰好成为整段 Lo-fi 乐句的休止重拍。' }
-          ],
-          svg: `
-            <span class="stage-badge" style="background:rgba(15,118,110,0.92)">极度解压 · 多巴胺卡点</span>
-            <svg viewBox="0 0 420 236">
-              <rect width="420" height="236" fill="#131922"/>
-              <!-- 轨道1 -->
-              <line x1="28" y1="54" x2="178" y2="104" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="96" cy="70" r="11" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
-              <!-- 弹簧弹射抛物线 -->
-              <rect x="176" y="128" width="44" height="10" rx="5" fill="#2dd4bf"/>
-              <path d="M 198,122 Q 254,32 328,136" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
-              <!-- 发光拱门 -->
-              <path d="M 244,104 A 24,24 0 0 1 284,104" fill="none" stroke="#f472b6" stroke-width="4"/>
-              <!-- 水杯与涟漪 -->
-              <path d="M 304,140 L 312,188 L 368,188 L 376,140" fill="rgba(56,189,248,0.16)" stroke="#7dd3fc" stroke-width="2"/>
-              <ellipse cx="340" cy="144" rx="28" ry="6" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
-              <text x="64" y="42" fill="#fde68a" font-size="10">① 撞木“嗒”</text>
-              <text x="200" y="156" text-anchor="middle" fill="#5eead4" font-size="10">② 弹簧“嘣”</text>
-              <text x="340" y="208" text-anchor="middle" fill="#bae6fd" font-size="10">③ 入水“咚”卡正拍</text>
-            </svg>`
+        2: {
+          badge: '代码实时试排 · 第 2 层：VAE 在「宫商角徵羽」星图上平滑过渡',
+          cue: '🎵 听觉层 2：孤寂洞箫长音 ➔ 丝滑过渡为清越古筝五声旋律'
         },
-        C: {
-          title: '方案 C（强刚需）：产品界面 / 数据海报生长动画',
-          desc: '最贴近自媒体博主、设计师与独立开发者的日常刚需：一张极简白底界面从线条迅速长出标题、柱状图弹跳、点赞粒子炸开，AI 自动配齐苹果发布会级别的精准 UI 音效与律动 BGM。',
-          beats: [
-            { t: '01 · 线框展开', d: '页面框架弹开，配清脆纸张/空气滑行 Whoosh，瞬间建立节奏感。' },
-            { t: '02 · 数据柱逐个跳升', d: '四根数据柱依次弹出，AI 配出四连升调马林巴音符，越看越爽。' },
-            { t: '03 · 点赞粒子定版', d: '光标“咔哒”点下按钮，彩带粒子炸开，配清亮叮咚和弦完美收尾。' }
-          ],
-          svg: `
-            <span class="stage-badge" style="background:rgba(15,118,110,0.92)">产品演示刚需 · 发布会质感</span>
-            <svg viewBox="0 0 420 236">
-              <rect width="420" height="236" fill="#161922"/>
-              <!-- 界面卡片 -->
-              <rect x="64" y="32" width="292" height="162" rx="14" fill="#212635" stroke="#64748b" stroke-width="1.6"/>
-              <rect x="88" y="54" width="110" height="12" rx="6" fill="#e2e8f0"/>
-              <rect x="88" y="74" width="74" height="7" rx="3.5" fill="#64748b"/>
-              <!-- 跳动柱状图 -->
-              <rect x="92" y="132" width="26" height="40" rx="4" fill="#38bdf8"/>
-              <rect x="132" y="114" width="26" height="58" rx="4" fill="#60a5fa"/>
-              <rect x="172" y="96" width="26" height="76" rx="4" fill="#2dd4bf"/>
-              <rect x="212" y="76" width="26" height="96" rx="4" fill="#fbbf24"/>
-              <!-- 按钮与粒子 -->
-              <rect x="266" y="136" width="66" height="28" rx="14" fill="#10b981"/>
-              <text x="299" y="154" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">PLAY ▶</text>
-              <g fill="#fde047">
-                <circle cx="298" cy="116" r="3"/><circle cx="322" cy="120" r="2.5"/><circle cx="276" cy="122" r="2.5"/>
-              </g>
-              <text x="210" y="216" text-anchor="middle" fill="#cbd5e1" font-size="10">柱状图弹跳 → 升调音阶 · 按钮点击 → 粒子叮咚收束</text>
-            </svg>`
+        3: {
+          badge: '代码实时试排 · 第 3 层：LSTM 锁定开篇四音动机，尾声韵脚复现',
+          cue: '🎵 听觉层 3：开头四音雨夜动机贯穿全段，行至「合」处再度回响'
+        },
+        4: {
+          badge: '代码实时试排 · 第 4 层：GAN 注入拨弦微颤与细雨叩青瓦真实质感',
+          cue: '🎵 完整合流：五声主旋律 + 细雨叩青瓦 + 真实空间混响，东方雨夜曲诞生！'
         }
       };
 
-      function render(key) {
-        const p = plans[key];
-        stage.innerHTML = p.svg;
-        titleEl.textContent = p.title;
-        descEl.textContent = p.desc;
-        beatsEl.innerHTML = p.beats
-          .map((b) => `<div class="vm-beat"><strong>${b.t}</strong>${b.d}</div>`)
-          .join('');
+      // 五声音阶节点（宫商角徵羽）
+      const pentatonic = [
+        { name: '宫', x: 112, y: 226 },
+        { name: '商', x: 218, y: 184 },
+        { name: '角', x: 324, y: 204 },
+        { name: '徵', x: 432, y: 148 },
+        { name: '羽', x: 536, y: 174 }
+      ];
+
+      // 起承转合结构锚点
+      const sections = [
+        { label: '起 · 落雨', x: 112 },
+        { label: '承 · 孤巷', x: 256 },
+        { label: '转 · 回眸', x: 400 },
+        { label: '合 · 余韵', x: 536 }
+      ];
+
+      // 细雨涟漪（第4层 GAN 真实雨夜质感）
+      const fineRain = Array.from({ length: 42 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vy: 3.4 + Math.random() * 2.4,
+        len: 10 + Math.random() * 10
+      }));
+
+      const tileRipples = Array.from({ length: 5 }, (_, i) => ({
+        x: 90 + i * 115,
+        y: 288 + (i % 2) * 14,
+        r: i * 12,
+        maxR: 44
+      }));
+
+      let currentStep = 1;
+      let autoPlay = false;
+      let autoTimer = 0;
+      let tick = 0;
+      const layerAlpha = [1, 0, 0, 0];
+
+      function setStep(n) {
+        currentStep = n;
+        stepBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.pentaStep) === n));
+        stepCards.forEach((c) => {
+          const idx = Number(c.dataset.pentaCard);
+          const on = idx === n;
+          const activeYet = idx <= n;
+          c.style.borderColor = on ? 'var(--act4-accent)' : (activeYet ? 'rgba(15,118,110,0.35)' : 'var(--line-hair)');
+          c.style.background = on ? '#f2fbfa' : '#fff';
+        });
+        badge.textContent = stepInfo[n].badge;
       }
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          tabs.forEach((t) => t.classList.remove('active'));
-          tab.classList.add('active');
-          render(tab.dataset.vm);
+      stepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          autoPlay = false;
+          autoBtn.classList.remove('active');
+          autoBtn.textContent = '▶ 自动四步合成';
+          setStep(Number(btn.dataset.pentaStep));
         });
       });
 
-      render('A');
+      autoBtn.addEventListener('click', () => {
+        autoPlay = !autoPlay;
+        autoTimer = 0;
+        autoBtn.classList.toggle('active', autoPlay);
+        autoBtn.textContent = autoPlay ? '⏸ 暂停演示' : '▶ 自动四步合成';
+        if (autoPlay) setStep(1);
+      });
+
+      function frame() {
+        tick += 0.016;
+        if (autoPlay) {
+          autoTimer += 0.016;
+          const next = (Math.floor(autoTimer / 2.8) % 4) + 1;
+          if (next !== currentStep) setStep(next);
+        }
+
+        // 平滑叠加 4 层透明度（每进入下一步，前面各层保留并合流）
+        for (let i = 0; i < 4; i++) {
+          const target = currentStep >= i + 1 ? 1 : 0;
+          layerAlpha[i] += (target - layerAlpha[i]) * 0.06;
+        }
+
+        // 暗墨宣纸质感底色
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0e1218');
+        bg.addColorStop(1, '#151b23');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 淡淡的五线谱/古琴七弦水平参考线
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.06)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const y = 128 + i * 28;
+          ctx.beginPath();
+          ctx.moveTo(46, y);
+          ctx.lineTo(W - 46, y);
+          ctx.stroke();
+        }
+
+        // === 第 1 层：Transformer 起承转合结构与注意力弧线 ===
+        const a1 = layerAlpha[0];
+        if (a1 > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = a1;
+          // 底部结构轴
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(68, 272);
+          ctx.lineTo(W - 68, 272);
+          ctx.stroke();
+
+          // 注意力弧线连接 起 -> 转、起 -> 合
+          ctx.strokeStyle = 'rgba(96, 165, 250, 0.42)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(sections[0].x, 272);
+          ctx.quadraticCurveTo(256, 224, sections[2].x, 272);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(sections[0].x, 272);
+          ctx.quadraticCurveTo(324, 212, sections[3].x, 272);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          sections.forEach((s, idx) => {
+            const pulse = 0.7 + 0.3 * Math.sin(tick * 2.4 - idx * 0.9);
+            ctx.fillStyle = idx === 2 ? `rgba(245, 158, 11, ${pulse})` : `rgba(147, 197, 253, ${pulse})`;
+            ctx.beginPath();
+            ctx.arc(s.x, 272, idx === 2 ? 5.5 : 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(s.label, s.x, 294);
+          });
+          ctx.restore();
+        }
+
+        // === 第 2 层：VAE 宫商角徵羽五声音阶星图与水墨过渡曲线 ===
+        const a2 = layerAlpha[1];
+        if (a2 > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = a2;
+          // 平滑样条旋律线（洞箫 -> 古筝）
+          const grad = ctx.createLinearGradient(112, 0, 536, 0);
+          grad.addColorStop(0, '#5eead4');
+          grad.addColorStop(0.5, '#fde68a');
+          grad.addColorStop(1, '#f59e0b');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(pentatonic[0].x, pentatonic[0].y);
+          for (let i = 0; i < pentatonic.length - 1; i++) {
+            const p0 = pentatonic[i];
+            const p1 = pentatonic[i + 1];
+            const mx = (p0.x + p1.x) / 2;
+            const my = (p0.y + p1.y) / 2 + Math.sin(tick * 2 + i) * 5;
+            ctx.quadraticCurveTo(p0.x + 36, p0.y, mx, my);
+            ctx.quadraticCurveTo(p1.x - 36, p1.y, p1.x, p1.y);
+          }
+          ctx.stroke();
+
+          // 滑行光标
+          const glide = (tick * 0.22) % 1;
+          const seg = glide * (pentatonic.length - 1);
+          const idx = Math.min(Math.floor(seg), pentatonic.length - 2);
+          const frac = seg - idx;
+          const gx = pentatonic[idx].x + (pentatonic[idx + 1].x - pentatonic[idx].x) * frac;
+          const gy = pentatonic[idx].y + (pentatonic[idx + 1].y - pentatonic[idx].y) * frac;
+          ctx.fillStyle = 'rgba(253, 230, 138, 0.28)';
+          ctx.beginPath();
+          ctx.arc(gx, gy, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath();
+          ctx.arc(gx, gy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 五声字标
+          pentatonic.forEach((p, i) => {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.strokeStyle = i < 2 ? '#5eead4' : '#fbbf24';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '700 12px "Microsoft YaHei", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.name, p.x, p.y + 4);
+          });
+
+          ctx.fillStyle = 'rgba(94, 234, 212, 0.8)';
+          ctx.font = '600 10.5px "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('孤寂洞箫', 96, 254);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.88)';
+          ctx.textAlign = 'right';
+          ctx.fillText('清越古筝', 554, 148);
+          ctx.restore();
+        }
+
+        // === 第 3 层：LSTM 顶部长期记忆主干道（首尾四音动机照应） ===
+        const a3 = layerAlpha[2];
+        if (a3 > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = a3;
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(88, 78);
+          ctx.lineTo(552, 78);
+          ctx.stroke();
+
+          // 开头四音 & 结尾呼应四音
+          const motifLeft = [104, 128, 152, 176];
+          const motifRight = [464, 488, 512, 536];
+          const labels = ['宫', '角', '徵', '羽'];
+          [motifLeft, motifRight].forEach((arr, side) => {
+            arr.forEach((mx, i) => {
+              const glow = 0.65 + 0.35 * Math.sin(tick * 3.2 - i * 0.6 - side * 1.4);
+              ctx.fillStyle = `rgba(52, 211, 153, ${glow})`;
+              ctx.beginPath();
+              ctx.arc(mx, 78, 5.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#d1fae5';
+              ctx.font = '600 10px "Microsoft YaHei", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(labels[i], mx, 65);
+            });
+          });
+
+          ctx.fillStyle = 'rgba(110, 231, 183, 0.9)';
+          ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('LSTM 记忆轨：牢记开头四音 ──────── 尾声如期押韵复现', W / 2, 100);
+          ctx.restore();
+        }
+
+        // === 第 4 层：GAN 细雨叩青瓦 + 真实泛音声波 ===
+        const a4 = layerAlpha[3];
+        if (a4 > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = a4;
+          // 极克制的细雨丝
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.22)';
+          ctx.lineWidth = 1;
+          fineRain.forEach((r) => {
+            r.y += r.vy;
+            r.x -= 0.7;
+            if (r.y > H) { r.y = -12; r.x = Math.random() * (W + 40); }
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x + 2, r.y - r.len);
+            ctx.stroke();
+          });
+
+          // 青瓦雨滴柔波涟漪
+          tileRipples.forEach((rp) => {
+            rp.r += 0.45;
+            if (rp.r > rp.maxR) rp.r = 2;
+            const op = (1 - rp.r / rp.maxR) * 0.36;
+            ctx.strokeStyle = `rgba(253, 230, 138, ${op})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.24, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+
+          // 柔和呼吸声波贯穿全幅
+          ctx.strokeStyle = 'rgba(254, 243, 199, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let x = 68; x <= W - 68; x += 4) {
+            const norm = (x - 68) / (W - 136);
+            const env = Math.sin(norm * Math.PI);
+            const y = 186 + Math.sin(norm * 22 - tick * 3.6) * (16 * env);
+            if (x === 68) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 底部实时音频提示栏
+        ctx.fillStyle = 'rgba(8, 12, 18, 0.74)';
+        ctx.fillRect(14, H - 34, W - 28, 22);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 11.5px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(stepInfo[currentStep].cue, 24, H - 19);
+
+        requestAnimationFrame(frame);
+      }
+
+      setStep(1);
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>

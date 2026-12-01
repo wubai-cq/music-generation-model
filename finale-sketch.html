@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图解 · 压轴重头戏「一画双味玻璃 UI 动效」</title>
+<style>
+  :root {
+    --ink: #1a2230;
+    --muted: #5b6572;
+    --line: #d8dee8;
+    --cold: #38bdf8;
+    --warm: #f59e0b;
+    --teal: #0f766e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f3f5f9;
+    color: var(--ink);
+    padding: 32px 20px 60px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+
+  header { margin-bottom: 26px; }
+  .kicker { font-size: 12px; letter-spacing: .14em; color: var(--teal); font-weight: 800; margin-bottom: 6px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  .lead { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 760px; }
+  .lead strong { color: var(--ink); }
+
+  .tl {
+    display: grid; grid-template-columns: 70px 1fr 1fr 1fr 90px; gap: 8px;
+    margin: 22px 0 30px; align-items: center;
+    font-size: 12px;
+  }
+  .tl .bar { height: 10px; border-radius: 5px; }
+  .tl .b1 { background: #94a3b8; }
+  .tl .b2 { background: var(--cold); }
+  .tl .b3 { background: linear-gradient(90deg, var(--cold), var(--warm)); }
+  .tl .b4 { background: linear-gradient(90deg, #b83b2d, var(--teal)); }
+  .tl .lab { color: var(--muted); }
+  .tl .t0, .tl .t1 { font-weight: 800; color: var(--ink); }
+
+  .beats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 34px; }
+  @media (max-width: 860px) { .beats { grid-template-columns: 1fr 1fr; } }
+  .beat {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .beat-head {
+    padding: 9px 12px; border-bottom: 1px solid var(--line);
+    font-size: 12px; font-weight: 800; display: flex; justify-content: space-between;
+  }
+  .beat-head .tm { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .beat svg { width: 100%; display: block; background: #0f172a; }
+  .beat-body { padding: 10px 12px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .beat-body strong { color: var(--ink); }
+  .vol { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+  .vol.off { background: #fee2e2; color: #b91c1c; }
+  .vol.on { background: #d1fae5; color: #047857; }
+
+  .machine {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 34px;
+  }
+  .machine h2 { font-size: 17px; margin-bottom: 4px; }
+  .machine .sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .duo { display: grid; grid-template-columns: 1fr 56px 1fr; gap: 0; align-items: stretch; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .side { padding: 16px 18px 14px; }
+  .side.cold { background: #0c1a2b; color: #cfe9ff; }
+  .side.warm { background: #2b1c0e; color: #ffe9c7; }
+  .side .tag { font-size: 11px; letter-spacing: .1em; font-weight: 800; opacity: .85; margin-bottom: 8px; }
+  .side.cold .tag { color: var(--cold); }
+  .side.warm .tag { color: var(--warm); }
+  .side h3 { font-size: 15px; margin-bottom: 10px; }
+  .divider {
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    border-left: 1px dashed var(--line); border-right: 1px dashed var(--line);
+  }
+  .divider .knob {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--teal);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; line-height: 1.5; }
+  th { background: #eef2f7; font-size: 12px; }
+  td.ev { font-weight: 700; width: 26%; }
+  td.c { color: #0369a1; } td.w { color: #b45309; }
+  caption-side: bottom;
+  .note { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .formula {
+    margin-top: 16px; padding: 12px 16px; border-left: 4px solid var(--teal);
+    background: #eef7f6; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.8;
+  }
+  .formula code { background: #fff; border: 1px solid #cfe3e0; border-radius: 4px; padding: 1px 7px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">SCENE 4.3 · 2:34 – 3:00 · 26 秒压轴</div>
+    <h1>「一画双味」到底是什么：一段动画 × 两套声音皮肤</h1>
+    <p class="lead">
+      核心只有一句话：<strong>画面（Motion）只做一段，声音（Vibe）准备两套</strong>。
+      液态光球落下来、分裂、吸附成三张磨砂玻璃卡片——这套 8 秒动画从头到尾不变；
+      变的是给它穿的"声音衣服"。竖线滑块往左一拉是冷峻赛博电音，往右一拉是温暖木块黑胶，
+      观众瞬间看懂：哦，AI 能给同一段画面配出完全不同的氛围。这就是"一画双味"。
+    </p>
+  </header>
+
+  <!-- 时间轴 -->
+  <div class="tl">
+    <span class="t0">2:34</span>
+    <span class="bar b1"></span>
+    <span class="bar b2"></span>
+    <span class="bar b3"></span>
+    <span class="bar b4"></span>
+    <span class="t1">3:00</span>
+    <span></span>
+    <span class="lab">① 静音 2s</span>
+    <span class="lab">② 开声卡点</span>
+    <span class="lab">③ 切双味</span>
+    <span class="lab">④ 落版收尾</span>
+    <span></span>
+  </div>
+
+  <!-- 四格分镜草图 -->
+  <div class="beats">
+    <div class="beat">
+      <div class="beat-head">① 静音铺垫 <span class="tm">2:34–2:36</span></div>
+      <svg viewBox="0 0 260 150">
+        <rect width="260" height="150" fill="#141a26"/>
+        <!-- 液态光球下落 -->
+        <circle cx="130" cy="34" r="15" fill="#8896ad" opacity="0.9"/>
+        <path d="M 130 52 L 130 78" stroke="#8896ad" stroke-width="2" stroke-dasharray="4 4"/>
+        <!-- 分裂成三张灰卡片（未通电） -->
+        <rect x="34"  y="92" width="56" height="38" rx="7" fill="#232c3d" stroke="#3a465c"/>
+        <rect x="102" y="92" width="56" height="38" rx="7" fill="#232c3d" stroke="#3a465c"/>
+        <rect x="170" y="92" width="56" height="38" rx="7" fill="#232c3d" stroke="#3a465c"/>
+        <!-- 静音符号 -->
+        <g transform="translate(228,18)">
+          <path d="M 0 6 L 14 22 M 14 6 L 0 22" stroke="#e06c6c" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <text x="130" y="146" text-anchor="middle" fill="#7c8aa0" font-size="9">球落下→分裂成卡 · 全程 0 分贝</text>
+      </svg>
+      <div class="beat-body">
+        <strong>故意先不放声音。</strong>画面很精致但哑巴，像没通电的展柜标本——观众心里憋出一句"怎么不出声？"
+        <span class="vol off">🔇 0 声音</span>
+      </div>
+    </div>
+
+    <div class="beat">
+      <div class="beat-head">② 卡点唤醒 <span class="tm">2:36–2:40</span></div>
+      <svg viewBox="0 0 260 150">
+        <rect width="260" height="150" fill="#101b31"/>
+        <!-- 三张发光玻璃卡 -->
+        <rect x="34"  y="46" width="56" height="52" rx="8" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="1.6"/>
+        <rect x="102" y="38" width="56" height="52" rx="8" fill="rgba(45,212,191,.18)" stroke="#2dd4bf" stroke-width="1.6"/>
+        <rect x="170" y="46" width="56" height="52" rx="8" fill="rgba(56,189,248,.18)" stroke="#38bdf8" stroke-width="1.6"/>
+        <!-- 声波线 -->
+        <path d="M 20 120 q 8 -18 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0 t 16 0" fill="none" stroke="#5eead4" stroke-width="2"/>
+        <text x="130" y="142" text-anchor="middle" fill="#7dd3fc" font-size="9">Whoosh ↘ 咔哒·咔哒·咔哒 ↘ 低频“咚”</text>
+      </svg>
+      <div class="beat-body">
+        <strong>"啪"地打开 AI 音轨：</strong>空气抽吸 Whoosh（球落）→ 三声吸附咔哒 Click（卡片各归位）→ 低频震颤（落定）。画面瞬间"活了"。
+        <span class="vol on">🔊 卡点全开</span>
+      </div>
+    </div>
+
+    <div class="beat">
+      <div class="beat-head">③ 一滑双味 <span class="tm">2:40–2:53</span></div>
+      <svg viewBox="0 0 260 150">
+        <rect width="130" height="150" fill="#0c1a2b"/>
+        <rect x="130" width="130" height="150" fill="#2b1c0e"/>
+        <!-- 左：冷峻赛博 -->
+        <rect x="22" y="40" width="86" height="58" rx="8" fill="rgba(56,189,248,.16)" stroke="#38bdf8" stroke-width="1.5"/>
+        <path d="M 34 84 l 10 -12 l 8 8 l 12 -18" stroke="#38bdf8" stroke-width="2" fill="none"/>
+        <text x="65" y="118" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">冷峻赛博</text>
+        <text x="65" y="131" text-anchor="middle" fill="#8aa5c2" font-size="8">晶体泛音·电咔哒</text>
+        <!-- 右：温暖手作 -->
+        <rect x="152" y="40" width="86" height="58" rx="8" fill="rgba(251,191,36,.16)" stroke="#fbbf24" stroke-width="1.5"/>
+        <circle cx="176" cy="82" r="12" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <circle cx="176" cy="82" r="4" fill="#fbbf24"/>
+        <text x="195" y="118" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">温暖手作</text>
+        <text x="195" y="131" text-anchor="middle" fill="#c9ad84" font-size="8">木块轻敲·黑胶律动</text>
+        <!-- 中缝滑块 -->
+        <line x1="130" y1="0" x2="130" y2="150" stroke="#2dd4bf" stroke-width="2"/>
+        <circle cx="130" cy="69" r="11" fill="#0f766e" stroke="#fff" stroke-width="2"/>
+        <text x="130" y="73" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">⇄</text>
+      </svg>
+      <div class="beat-body">
+        <strong>动画不变，只换音色：</strong>竖线扫过屏幕，左半边穿电音皮肤、右半边穿木作皮肤。同一段 8 秒 Motion 两副面孔，"Vibe 可编程"直接演透。
+        <span class="vol on">🎚 A/B 双味</span>
+      </div>
+    </div>
+
+    <div class="beat">
+      <div class="beat-head">④ 落版收尾 <span class="tm">2:53–3:00</span></div>
+      <svg viewBox="0 0 260 150">
+        <rect width="130" height="150" fill="#171a1f"/>
+        <rect x="130" width="130" height="150" fill="#122b28"/>
+        <!-- 左：1994 雨夜回闪 -->
+        <path d="M 20 22 l -4 12 M 44 30 l -4 12 M 100 26 l -4 12 M 76 40 l -4 12" stroke="#94a3b8" stroke-width="1.5" opacity=".7"/>
+        <rect x="30" y="72" width="70" height="34" rx="4" fill="#23262e" stroke="#475569"/>
+        <circle cx="48" cy="89" r="7" fill="#334155"/>
+        <text x="65" y="122" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700">1994 雨夜</text>
+        <text x="65" y="135" text-anchor="middle" fill="#64748b" font-size="8">写实 · 冷</text>
+        <!-- 右：Vibe Motion 定格 -->
+        <rect x="152" y="66" width="72" height="46" rx="9" fill="rgba(45,212,191,.14)" stroke="#2dd4bf" stroke-width="1.5"/>
+        <circle cx="188" cy="89" r="9" fill="#2dd4bf" opacity=".8"/>
+        <text x="195" y="122" text-anchor="middle" fill="#5eead4" font-size="9.5" font-weight="700">Vibe Motion</text>
+        <text x="195" y="135" text-anchor="middle" fill="#3f8f88" font-size="8">现代 · 暖</text>
+        <text x="130" y="14" text-anchor="middle" fill="#e2e8f0" font-size="9">首尾呼应 · 一句话点题</text>
+      </svg>
+      <div class="beat-body">
+        <strong>左右分屏点题：</strong>左边闪回开场 1994 雨夜电影感，右边定格此刻丝滑呼吸的玻璃动效——一冷一暖、一写实一现代，全片闭环。
+        <span class="vol on">🎬 落版</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双味对照机 -->
+  <div class="machine">
+    <h2>「双味」对照表：同一段动画，两套声音皮肤</h2>
+    <p class="sub">竖线滑块 ⇄ 一拉，下面整列音效瞬间互换——这就是压轴要秀的核心能力。</p>
+    <div class="duo">
+      <div class="side cold">
+        <div class="tag">FLAVOR · A</div>
+        <h3>❄ 冷峻赛博风</h3>
+        晶体泛音铺底 · 电子微机械咔哒 · 金属空气感 Whoosh
+      </div>
+      <div class="divider"><span class="knob">⇄</span></div>
+      <div class="side warm">
+        <div class="tag">FLAVOR · B</div>
+        <h3>🔥 温暖手作风</h3>
+        木质轻敲节拍 · 黑胶底噪律动 · 纸质摩擦 Whoosh
+      </div>
+    </div>
+
+    <table>
+      <tr><th>画面事件（Motion 不变）</th><th>味 A · 赛博听感</th><th>味 B · 手作听感</th></tr>
+      <tr><td class="ev">光球下落</td><td class="c">金属涡流 Whoosh + 数字滑音</td><td class="w">纸质沙沙 + 软木弹落</td></tr>
+      <tr><td class="ev">分裂成三卡</td><td class="c">三连玻璃晶体 "叮叮叮" 泛音</td><td class="w">三下木鱼式 "嗒嗒嗒" 轻敲</td></tr>
+      <tr><td class="ev">卡片吸附落位</td><td class="c">电磁咔哒 + 低频数字震颤</td><td class="w">毛毡闷响 + 黑胶落针 "噼"</td></tr>
+      <tr><td class="ev">卡片悬浮呼吸</td><td class="c">晶体 Pad 长音铺底</td><td class="w">暖黑胶底噪 + 指弹律动</td></tr>
+    </table>
+
+    <div class="formula">
+      <strong>一句话讲透：</strong>
+      <code>一画</code> = 同一段 8 秒玻璃卡片动画（液态光球 → 分裂 → 吸附 → 悬浮呼吸）；
+      <code>双味</code> = 赛博 / 手作两套完整音效皮肤。
+      先静音 2 秒蓄势 → 卡点开声惊醒 → 滑块切味展示 → 分屏落版呼应开场。
+      观众 13 秒内看懂 AI 配乐最实用的一点：<strong>换个氛围，不用重做画面，更不用翻两小时版权曲库。</strong>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
